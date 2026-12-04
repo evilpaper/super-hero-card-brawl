@@ -33,6 +33,38 @@
   </head>
   <body>
     <canvas class="canvas"></canvas>
+    <div class="hud">
+      <ul class="readout" hidden role="status" aria-live="polite">
+        <li class="stat" data-stat="health">
+          <span class="stat__icons" aria-hidden="true">
+            <img class="stat__icon" data-icon="heart" alt="" draggable="false" />
+          </span>
+          <span class="stat__text">
+            <span class="stat__label">Health</span>
+            <strong class="stat__value">21</strong>
+          </span>
+        </li>
+        <li class="stat" data-stat="defence">
+          <span class="stat__icons" aria-hidden="true">
+            <img class="stat__icon" data-icon="tile" alt="" draggable="false" />
+          </span>
+          <span class="stat__text">
+            <span class="stat__label">Defence</span>
+            <strong class="stat__value">0</strong>
+          </span>
+        </li>
+        <li class="stat" data-stat="stamina">
+          <span class="stat__icons" aria-hidden="true">
+            <img class="stat__icon" data-icon="tile" alt="" draggable="false" />
+          </span>
+          <span class="stat__text">
+            <span class="stat__label">Stamina</span>
+            <strong class="stat__value">0</strong>
+          </span>
+        </li>
+      </ul>
+      <button class="pill restart" type="button" hidden>Restart</button>
+    </div>
   </body>
   <script type="module" src="/src/web/main.ts"></script>
 </html>

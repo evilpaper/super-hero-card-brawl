@@ -4,7 +4,7 @@ import Scene from "./scene";
 import Card from "./card";
 import Dealer from "./dealer";
 import Input from "./input";
-import { drawReadout } from "./readout";
+import Readout from "./readout";
 import Script from "./script";
 import Slots from "./slots";
 import Title from "./title";
@@ -82,30 +82,29 @@ const slots = new Slots();
 const script = new Script();
 
 /**
- * The canvas does not follow the window on its own. The backing store is
- * resized and the Slots laid out again on every resize, and once at boot
- * before anything is drawn.
- */
-/**
  * Cold-start title only. Dismissed by the first click or key.
  */
 const title = new Title();
 
 /**
- * Knocked out overlay. Shown when Health hits zero; Restart starts a new Brawl.
+ * DOM chrome over the canvas: stats above the cards, Restart under them.
  */
-const knockedOut = new KnockedOut();
+const readout = new Readout(document.querySelector(".readout")!);
+const restart = document.querySelector<HTMLButtonElement>(".restart")!;
+const knockedOut = new KnockedOut(restart);
 
 window.addEventListener("resize", () => {
   resizeCanvas();
   slots.layout(width, height);
   title.layout(width, height);
+  readout.layout(width, height);
   knockedOut.layout(width, height);
 });
 
 resizeCanvas();
 slots.layout(width, height);
 title.layout(width, height);
+readout.layout(width, height);
 knockedOut.layout(width, height);
 
 /**
@@ -151,11 +150,14 @@ const input = new Input(
 );
 
 input.listen(canvas);
-title.listen(canvas, () => input.unlock());
+title.listen(canvas, () => {
+  input.unlock();
+  readout.show();
+});
 
 const dealer = new Dealer(game, scene, slots, script, input);
 
-knockedOut.listen(canvas, () => {
+knockedOut.listen(() => {
   knockedOut.hide();
   dealer.restart();
 });
@@ -173,14 +175,14 @@ function update(dt: number) {
 /**
  * The canvas keeps the previous frame, so each frame paints a flat background
  * before the scene. Without the clear, sprites would smear as they move.
- * Knocked out dims the table under the readout; the title paints last.
+ * Stats and Restart live in the DOM; the title still paints last on the canvas.
  */
 function draw() {
   ctx.fillStyle = "#17171a";
   ctx.fillRect(0, 0, width, height);
   scene.draw(ctx);
   knockedOut.draw(ctx);
-  drawReadout(ctx, game.player);
+  readout.sync(game.player);
   title.draw(ctx);
 }
 

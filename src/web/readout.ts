@@ -1,31 +1,98 @@
+import heartUrl from "../assets/images/icons/heart.svg";
+import tileUrl from "../assets/images/icons/tile.svg";
 import Player from "../game/player";
-
-const FONT = '12px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-const INK = "#979d97";
-const LEFT = 16;
-const TOP = 16;
-const LINE_HEIGHT = 22;
+import { frame } from "./frame";
 
 /**
- * The player's Health, Defence and Stamina as plain text in the top-left
- * corner. It reads the player on every frame, so it is never out of date
- * with the rules and needs no telling when a card is played.
- *
- * Labels share one width so the numbers line up in the monospace face.
+ * Gap between the card tops and the bottom of the stats, in CSS pixels at
+ * full card scale.
  */
-export function drawReadout(ctx: CanvasRenderingContext2D, player: Player) {
-  const lines = [
-    `Health (heart)    ${player.getHealth()}`,
-    `Defence (diamond) ${player.getDefence()}`,
-    `Stamina (diamond) ${player.getStamina()}`,
-  ];
+const STAT_GAP = 28;
 
-  ctx.font = FONT;
-  ctx.fillStyle = INK;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
+const ICONS: Record<string, string> = {
+  heart: heartUrl,
+  tile: tileUrl,
+};
 
-  lines.forEach((line, index) => {
-    ctx.fillText(line, LEFT, TOP + index * LINE_HEIGHT);
+/**
+ * The player's Health, Defence and Stamina as DOM text above the left of the
+ * card row. Layout follows the Slots; values are written whenever the player
+ * changes, so the chrome never has to paint with the canvas.
+ */
+export default class Readout {
+  private root: HTMLElement;
+  private health: HTMLElement;
+  private defence: HTMLElement;
+  private stamina: HTMLElement;
+
+  constructor(root: HTMLElement) {
+    this.root = root;
+    this.health = valueNode(root, "health");
+    this.defence = valueNode(root, "defence");
+    this.stamina = valueNode(root, "stamina");
+    wireIcons(root);
+  }
+
+  /**
+   * Pins the stats to the top-left of the card frame.
+   */
+  layout(width: number, height: number): void {
+    if (width <= 0 || height <= 0) {
+      return;
+    }
+
+    const box = frame(width, height);
+    const style = this.root.style;
+
+    style.left = `${box.left}px`;
+    style.bottom = `${height - box.top + STAT_GAP * box.scale}px`;
+    style.fontSize = `${Math.max(12, Math.round(14 * box.scale))}px`;
+  }
+
+  /**
+   * Writes the three numbers from the player. Safe to call every frame; the
+   * DOM only updates when a value changes.
+   */
+  sync(player: Player): void {
+    setValue(this.health, player.getHealth());
+    setValue(this.defence, player.getDefence());
+    setValue(this.stamina, player.getStamina());
+  }
+
+  show(): void {
+    this.root.hidden = false;
+  }
+
+  hide(): void {
+    this.root.hidden = true;
+  }
+}
+
+function valueNode(root: HTMLElement, name: string): HTMLElement {
+  const node = root.querySelector<HTMLElement>(`[data-stat="${name}"] .stat__value`);
+
+  if (!node) {
+    throw new Error(`Missing readout value for ${name}`);
+  }
+
+  return node;
+}
+
+function wireIcons(root: HTMLElement): void {
+  root.querySelectorAll<HTMLImageElement>("[data-icon]").forEach((image) => {
+    const key = image.dataset.icon;
+    const src = key ? ICONS[key] : undefined;
+
+    if (src) {
+      image.src = src;
+    }
   });
+}
+
+function setValue(node: HTMLElement, value: number): void {
+  const next = String(value);
+
+  if (node.textContent !== next) {
+    node.textContent = next;
+  }
 }

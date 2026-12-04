@@ -1,10 +1,8 @@
-import { CARD_HEIGHT, CARD_WIDTH } from "./card";
-import { arrange } from "./slots";
+import { frame } from "./frame";
 
 const DIM = "rgba(0, 0, 0, 0.72)";
 const INK = "#ffffff";
 const MESSAGE = "Ouch, you are knocked out!";
-const BUTTON_LABEL = "Restart";
 
 /**
  * Restart pill size at full card scale, in CSS pixels.
@@ -23,26 +21,22 @@ const BUTTON_GAP = 20;
 const BUTTON_STROKE = 1.5;
 
 /**
- * Knocked out overlay: dims the table, shows the loss line, and offers Restart.
- * The readout stays above this layer so Health 0 stays readable.
+ * Knocked out overlay: dims the table and paints the loss line on the canvas.
+ * Restart is a DOM pill under the right of the card row, matching the design
+ * chrome. The readout sits above the canvas so Health 0 stays readable.
  */
 export default class KnockedOut {
+  private button: HTMLButtonElement;
   private showing: boolean;
   private width: number;
   private height: number;
-  private buttonX: number;
-  private buttonY: number;
-  private buttonW: number;
-  private buttonH: number;
 
-  constructor() {
+  constructor(button: HTMLButtonElement) {
+    this.button = button;
     this.showing = false;
     this.width = 0;
     this.height = 0;
-    this.buttonX = 0;
-    this.buttonY = 0;
-    this.buttonW = 0;
-    this.buttonH = 0;
+    this.button.hidden = true;
   }
 
   isShowing(): boolean {
@@ -51,32 +45,18 @@ export default class KnockedOut {
 
   show(): void {
     this.showing = true;
+    this.button.hidden = false;
   }
 
   hide(): void {
     this.showing = false;
+    this.button.hidden = true;
   }
 
   layout(width: number, height: number): void {
     this.width = width;
     this.height = height;
-    this.layoutButton();
-  }
-
-  /**
-   * True when the point lands on the Restart pill while the overlay is up.
-   */
-  hitRestart(x: number, y: number): boolean {
-    if (!this.showing) {
-      return false;
-    }
-
-    return (
-      x >= this.buttonX &&
-      x <= this.buttonX + this.buttonW &&
-      y >= this.buttonY &&
-      y <= this.buttonY + this.buttonH
-    );
+    this.placeButton();
   }
 
   draw(ctx: CanvasRenderingContext2D): void {
@@ -88,29 +68,19 @@ export default class KnockedOut {
     ctx.fillRect(0, 0, this.width, this.height);
 
     const fontSize = messageSize(this.width);
-    ctx.font = `bold ${fontSize}px "Whyte Inktrap Heavy", sans-serif`;
+    ctx.font = `${fontSize}px "Whyte Inktrap Heavy", sans-serif`;
     ctx.fillStyle = INK;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(MESSAGE, this.width / 2, this.height / 2);
-
-    this.drawRestart(ctx);
   }
 
   /**
    * @param onRestart - runs when the player presses the Restart pill.
    */
-  listen(canvas: HTMLCanvasElement, onRestart: () => void): void {
-    canvas.addEventListener("pointerdown", (event) => {
-      if (!this.showing || !event.isPrimary) {
-        return;
-      }
-
-      const rect = canvas.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-
-      if (!this.hitRestart(x, y)) {
+  listen(onRestart: () => void): void {
+    this.button.addEventListener("click", () => {
+      if (!this.showing) {
         return;
       }
 
@@ -118,78 +88,33 @@ export default class KnockedOut {
     });
   }
 
-  private layoutButton(): void {
+  /**
+   * Pins the pill under the right edge of the card frame.
+   */
+  private placeButton(): void {
     if (this.width <= 0 || this.height <= 0) {
       return;
     }
 
-    const { scale, centers } = arrange(this.width, this.height);
-    this.buttonW = BUTTON_WIDTH * scale;
-    this.buttonH = BUTTON_HEIGHT * scale;
+    const box = frame(this.width, this.height);
+    const buttonW = BUTTON_WIDTH * box.scale;
+    const buttonH = BUTTON_HEIGHT * box.scale;
+    const style = this.button.style;
 
-    let right = centers[0].x;
-    let bottom = centers[0].y;
-
-    for (const center of centers) {
-      right = Math.max(right, center.x);
-      bottom = Math.max(bottom, center.y);
-    }
-
-    const cardRight = right + (CARD_WIDTH * scale) / 2;
-    const cardBottom = bottom + (CARD_HEIGHT * scale) / 2;
-
-    this.buttonX = cardRight - this.buttonW;
-    this.buttonY = cardBottom + BUTTON_GAP * scale;
+    style.left = `${box.right - buttonW}px`;
+    style.top = `${box.bottom + BUTTON_GAP * box.scale}px`;
+    style.width = `${buttonW}px`;
+    style.height = `${buttonH}px`;
+    style.fontSize = `${buttonSize(this.width)}px`;
+    style.borderWidth = `${BUTTON_STROKE * Math.max(box.scale, 0.75)}px`;
   }
-
-  private drawRestart(ctx: CanvasRenderingContext2D): void {
-    const radius = this.buttonH / 2;
-    const { scale } = arrange(this.width, this.height);
-    const fontSize = buttonSize(this.width);
-
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = BUTTON_STROKE * Math.max(scale, 0.75);
-    ctx.beginPath();
-    roundPill(ctx, this.buttonX, this.buttonY, this.buttonW, this.buttonH, radius);
-    ctx.stroke();
-
-    ctx.font = `bold ${fontSize}px "Whyte Inktrap Heavy", sans-serif`;
-    ctx.fillStyle = INK;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(
-      BUTTON_LABEL,
-      this.buttonX + this.buttonW / 2,
-      this.buttonY + this.buttonH / 2,
-    );
-  }
-}
-
-/**
- * Capsule path without roundRect, so tests and older canvases stay happy.
- */
-function roundPill(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  radius: number,
-): void {
-  const r = Math.min(radius, h / 2, w / 2);
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
 }
 
 /**
  * Message size scales with the window, clamped so it stays readable.
  */
 function messageSize(width: number): number {
-  return Math.max(20, Math.min(36, width * 0.032));
+  return Math.max(20, Math.min(36, width * 0.032)) * 2;
 }
 
 /**

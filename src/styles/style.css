@@ -90,3 +90,101 @@ a {
   height: 100%;
   touch-action: none;
 }
+
+/**
+ * HUD chrome sits over the canvas. Clicks fall through except on pills.
+ */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.readout {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  color: #ffffff;
+  font-family: "Whyte Inktrap Regular", sans-serif;
+  line-height: 1.15;
+  list-style: none;
+  user-select: none;
+}
+
+.readout[hidden] {
+  display: none;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.stat__icons {
+  display: inline-flex;
+  align-items: center;
+  width: 0.85em;
+  flex-shrink: 0;
+}
+
+.stat__icon {
+  display: block;
+  width: 0.72em;
+  height: 0.72em;
+  object-fit: contain;
+}
+
+.stat__text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+}
+
+.stat__label {
+  font-weight: normal;
+}
+
+.stat__value {
+  font-family: "Whyte Inktrap Heavy", sans-serif;
+  font-weight: bold;
+}
+
+/**
+ * Capsule chrome shared by Restart and later action pills.
+ */
+.pill {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border-style: solid;
+  border-color: #ffffff;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font-family: "Whyte Inktrap Heavy", sans-serif;
+  font-weight: bold;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.pill[hidden] {
+  display: none;
+}
+
+.pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.pill:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
