@@ -23,7 +23,7 @@ const BUTTON_STROKE = 1.5;
 /**
  * Knocked out overlay: dims the table and paints the loss line on the canvas.
  * Restart is a DOM pill under the right of the card row, matching the design
- * chrome. The readout sits above the canvas so Health 0 stays readable.
+ * chrome. The stats sit above the canvas so Health 0 stays readable.
  */
 export default class KnockedOut {
   private button: HTMLButtonElement;

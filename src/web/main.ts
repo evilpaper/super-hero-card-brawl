@@ -4,7 +4,7 @@ import Scene from "./scene";
 import Card from "./card";
 import Dealer from "./dealer";
 import Input from "./input";
-import Readout from "./readout";
+import Stats from "./stats";
 import Script from "./script";
 import Slots from "./slots";
 import Title from "./title";
@@ -89,7 +89,7 @@ const title = new Title();
 /**
  * DOM chrome over the canvas: stats above the cards, Restart under them.
  */
-const readout = new Readout(document.querySelector(".readout")!);
+const stats = new Stats(document.querySelector(".stats")!);
 const restart = document.querySelector<HTMLButtonElement>(".restart")!;
 const knockedOut = new KnockedOut(restart);
 
@@ -97,14 +97,14 @@ window.addEventListener("resize", () => {
   resizeCanvas();
   slots.layout(width, height);
   title.layout(width, height);
-  readout.layout(width, height);
+  stats.layout(width, height);
   knockedOut.layout(width, height);
 });
 
 resizeCanvas();
 slots.layout(width, height);
 title.layout(width, height);
-readout.layout(width, height);
+stats.layout(width, height);
 knockedOut.layout(width, height);
 
 /**
@@ -152,7 +152,7 @@ const input = new Input(
 input.listen(canvas);
 title.listen(canvas, () => {
   input.unlock();
-  readout.show();
+  stats.show();
 });
 
 const dealer = new Dealer(game, scene, slots, script, input);
@@ -182,7 +182,7 @@ function draw() {
   ctx.fillRect(0, 0, width, height);
   scene.draw(ctx);
   knockedOut.draw(ctx);
-  readout.sync(game.player);
+  stats.sync(game.player);
   title.draw(ctx);
 }
 

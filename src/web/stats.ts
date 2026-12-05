@@ -19,7 +19,7 @@ const ICONS: Record<string, string> = {
  * card row. Layout follows the Slots; values are written whenever the player
  * changes, so the chrome never has to paint with the canvas.
  */
-export default class Readout {
+export default class Stats {
   private root: HTMLElement;
   private health: HTMLElement;
   private defence: HTMLElement;
@@ -72,7 +72,7 @@ function valueNode(root: HTMLElement, name: string): HTMLElement {
   const node = root.querySelector<HTMLElement>(`[data-stat="${name}"] .stat__value`);
 
   if (!node) {
-    throw new Error(`Missing readout value for ${name}`);
+    throw new Error(`Missing stats value for ${name}`);
   }
 
   return node;

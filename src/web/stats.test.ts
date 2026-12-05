@@ -1,17 +1,17 @@
 import { expect, test } from "vitest";
 import Player from "../game/player";
 import { frame } from "./frame";
-import Readout from "./readout";
+import Stats from "./stats";
 
 /**
- * Gap above the cards. Matches the constant in readout.ts.
+ * Gap above the cards. Matches the constant in stats.ts.
  */
 const STAT_GAP = 28;
 
 /**
- * A readout stand-in with the same shape as the markup in index.html.
+ * A stats stand-in with the same shape as the markup in index.html.
  */
-function readoutRoot() {
+function statsRoot() {
   const values = {
     health: { textContent: "21" },
     defence: { textContent: "0" },
@@ -54,14 +54,14 @@ function readoutRoot() {
   return { root, values, icons };
 }
 
-test("Readout sits above the left of the card frame", () => {
-  const { root } = readoutRoot();
-  const readout = new Readout(root as unknown as HTMLElement);
+test("Stats sits above the left of the card frame", () => {
+  const { root } = statsRoot();
+  const stats = new Stats(root as unknown as HTMLElement);
   const width = 1400;
   const height = 800;
   const box = frame(width, height);
 
-  readout.layout(width, height);
+  stats.layout(width, height);
 
   expect(root.style.left).toBe(`${box.left}px`);
   expect(root.style.bottom).toBe(
@@ -70,37 +70,37 @@ test("Readout sits above the left of the card frame", () => {
   expect(root.style.fontSize).toBe("14px");
 });
 
-test("Readout sync writes the player's numbers", () => {
-  const { root, values } = readoutRoot();
-  const readout = new Readout(root as unknown as HTMLElement);
+test("Stats sync writes the player's numbers", () => {
+  const { root, values } = statsRoot();
+  const stats = new Stats(root as unknown as HTMLElement);
   const player = new Player();
 
   player.setHealth(14);
   player.setDefence(5);
   player.setStamina(9);
-  readout.sync(player);
+  stats.sync(player);
 
   expect(values.health.textContent).toBe("14");
   expect(values.defence.textContent).toBe("5");
   expect(values.stamina.textContent).toBe("9");
 });
 
-test("Readout show and hide toggle the root", () => {
-  const { root } = readoutRoot();
-  const readout = new Readout(root as unknown as HTMLElement);
+test("Stats show and hide toggle the root", () => {
+  const { root } = statsRoot();
+  const stats = new Stats(root as unknown as HTMLElement);
 
   expect(root.hidden).toBe(true);
 
-  readout.show();
+  stats.show();
   expect(root.hidden).toBe(false);
 
-  readout.hide();
+  stats.hide();
   expect(root.hidden).toBe(true);
 });
 
-test("Readout wires icon sources from the asset map", () => {
-  const { root, icons } = readoutRoot();
-  new Readout(root as unknown as HTMLElement);
+test("Stats wires icon sources from the asset map", () => {
+  const { root, icons } = statsRoot();
+  new Stats(root as unknown as HTMLElement);
 
   expect(icons[0].src).toContain("heart");
   expect(icons[1].src).toContain("tile");

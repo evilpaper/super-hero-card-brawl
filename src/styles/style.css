@@ -101,7 +101,7 @@ a {
   pointer-events: none;
 }
 
-.readout {
+.stats {
   position: absolute;
   display: flex;
   flex-direction: column;
@@ -115,7 +115,7 @@ a {
   user-select: none;
 }
 
-.readout[hidden] {
+.stats[hidden] {
   display: none;
 }
 
