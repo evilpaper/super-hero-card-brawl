@@ -19,10 +19,18 @@ function statsRoot() {
   };
 
   const icons = [
-    { dataset: { icon: "heart" }, src: "" },
-    { dataset: { icon: "tile" }, src: "" },
-    { dataset: { icon: "tile" }, src: "" },
+    { dataset: { icon: "heart" }, style: { setProperty(_name: string, _value: string) {} }, mask: "" },
+    { dataset: { icon: "tile" }, style: { setProperty(_name: string, _value: string) {} }, mask: "" },
+    { dataset: { icon: "tile" }, style: { setProperty(_name: string, _value: string) {} }, mask: "" },
   ];
+
+  for (const icon of icons) {
+    icon.style.setProperty = (name: string, value: string) => {
+      if (name === "--stat-icon") {
+        icon.mask = value;
+      }
+    };
+  }
 
   const root = {
     hidden: true,
@@ -102,7 +110,7 @@ test("Stats wires icon sources from the asset map", () => {
   const { root, icons } = statsRoot();
   new Stats(root as unknown as HTMLElement);
 
-  expect(icons[0].src).toContain("heart");
-  expect(icons[1].src).toContain("tile");
-  expect(icons[2].src).toContain("tile");
+  expect(icons[0].mask).toContain("heart");
+  expect(icons[1].mask).toContain("tile");
+  expect(icons[2].mask).toContain("tile");
 });

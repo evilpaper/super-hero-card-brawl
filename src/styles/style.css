@@ -21,6 +21,13 @@
   src: url("../assets/fonts/ABCWhyteInktrap-Heavy.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: "Fira Code";
+  font-style: normal;
+  font-weight: normal;
+  src: url("../assets/fonts/FiraCode-Regular.woff2") format("woff2");
+}
+
 /* Reset browser default CSS */
 
 html {
@@ -129,7 +136,9 @@ a {
 }
 
 .stat__label {
-  font-weight: normal;
+  color: oklch(.69 .012 148);
+  font-family: "Fira Code", ui-monospace, monospace;
+  font-weight: 400;
 }
 
 .stat__value {
@@ -144,13 +153,16 @@ a {
   display: inline-flex;
   align-items: center;
   width: 0.85em;
+  color: oklch(.69 .012 148);
 }
 
 .stat__icon {
   display: block;
   width: 0.72em;
   height: 0.72em;
-  object-fit: contain;
+  background-color: currentColor;
+  -webkit-mask: var(--stat-icon) center / contain no-repeat;
+  mask: var(--stat-icon) center / contain no-repeat;
 }
 
 /**

@@ -79,12 +79,12 @@ function valueNode(root: HTMLElement, name: string): HTMLElement {
 }
 
 function wireIcons(root: HTMLElement): void {
-  root.querySelectorAll<HTMLImageElement>("[data-icon]").forEach((image) => {
-    const key = image.dataset.icon;
+  root.querySelectorAll<HTMLElement>("[data-icon]").forEach((icon) => {
+    const key = icon.dataset.icon;
     const src = key ? ICONS[key] : undefined;
 
     if (src) {
-      image.src = src;
+      icon.style.setProperty("--stat-icon", `url("${src}")`);
     }
   });
 }
