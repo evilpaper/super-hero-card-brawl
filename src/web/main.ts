@@ -9,6 +9,7 @@ import Script from "./script";
 import Slots from "./slots";
 import Title from "./title";
 import KnockedOut from "./knocked-out";
+import Victory, { reachedVictory } from "./victory";
 import SlipPast from "./slip-past";
 
 /**
@@ -89,11 +90,12 @@ const title = new Title();
 
 /**
  * DOM chrome over the canvas: stats above the cards, Slip past under the
- * left of the row, Restart under the right once the player is knocked out.
+ * left of the row, Restart under the right once the Brawl ends.
  */
 const stats = new Stats(document.querySelector(".stats")!);
 const restart = document.querySelector<HTMLButtonElement>(".restart")!;
 const knockedOut = new KnockedOut(restart);
+const victory = new Victory(restart);
 const slipPast = new SlipPast(
   document.querySelector<HTMLButtonElement>(".slip-past")!,
 );
@@ -104,6 +106,7 @@ window.addEventListener("resize", () => {
   title.layout(width, height);
   stats.layout(width, height);
   knockedOut.layout(width, height);
+  victory.layout(width, height);
   slipPast.layout(width, height);
 });
 
@@ -112,13 +115,15 @@ slots.layout(width, height);
 title.layout(width, height);
 stats.layout(width, height);
 knockedOut.layout(width, height);
+victory.layout(width, height);
 slipPast.layout(width, height);
 
 /**
  * What a tap means. Input only reports which object was tapped; turning that
  * into a Game command happens here. The card flips by itself once the game
- * marks it played. Knocked out locks play immediately; otherwise a complete
- * Wave brings on the next one.
+ * marks it played. Knocked out or Victory locks play immediately; otherwise
+ * a complete Wave brings on the next one. Knocked out wins when the last
+ * Opponent also drops Health to zero.
  */
 const input = new Input(
   scene,
@@ -130,6 +135,13 @@ const input = new Input(
         input.lock();
         slipPast.hide();
         knockedOut.show();
+        return;
+      }
+
+      if (reachedVictory(game)) {
+        input.lock();
+        slipPast.hide();
+        victory.show();
         return;
       }
 
@@ -172,6 +184,12 @@ knockedOut.listen(() => {
   dealer.restart();
 });
 
+victory.listen(() => {
+  victory.hide();
+  slipPast.show();
+  dealer.restart();
+});
+
 slipPast.listen(() => {
   dealer.slipPast();
 });
@@ -199,6 +217,7 @@ function draw() {
   ctx.fillRect(0, 0, width, height);
   scene.draw(ctx);
   knockedOut.draw(ctx);
+  victory.draw(ctx);
   title.draw(ctx);
 }
 

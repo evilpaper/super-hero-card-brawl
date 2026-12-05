@@ -27,12 +27,18 @@ const BUTTON_STROKE = 1.5;
  */
 export default class KnockedOut {
   private button: HTMLButtonElement;
+  private message: string;
   private showing: boolean;
   private width: number;
   private height: number;
 
-  constructor(button: HTMLButtonElement) {
+  /**
+   * @param button - Restart pill. A click counts only while this overlay is showing.
+   * @param message - Centre line. Defaults to the loss line so another ending can reuse the overlay.
+   */
+  constructor(button: HTMLButtonElement, message: string = MESSAGE) {
     this.button = button;
+    this.message = message;
     this.showing = false;
     this.width = 0;
     this.height = 0;
@@ -72,7 +78,7 @@ export default class KnockedOut {
     ctx.fillStyle = INK;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(MESSAGE, this.width / 2, this.height / 2);
+    ctx.fillText(this.message, this.width / 2, this.height / 2);
   }
 
   /**
