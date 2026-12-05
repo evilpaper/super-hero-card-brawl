@@ -72,6 +72,10 @@ export default class Input {
     this.scene.resumePointer();
   }
 
+  isLocked(): boolean {
+    return this.locked;
+  }
+
   /**
    * Pointer events cover mouse, touch and pen alike. Only the primary pointer
    * is followed, and it is captured so a release outside the canvas still arrives.

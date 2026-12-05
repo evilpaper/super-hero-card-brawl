@@ -9,6 +9,7 @@ import Script from "./script";
 import Slots from "./slots";
 import Title from "./title";
 import KnockedOut from "./knocked-out";
+import SlipPast from "./slip-past";
 
 /**
  * Faces the card renderer paints with. They are loaded before the first frame
@@ -87,11 +88,15 @@ const script = new Script();
 const title = new Title();
 
 /**
- * DOM chrome over the canvas: stats above the cards, Restart under them.
+ * DOM chrome over the canvas: stats above the cards, Slip past under the
+ * left of the row, Restart under the right once the player is knocked out.
  */
 const stats = new Stats(document.querySelector(".stats")!);
 const restart = document.querySelector<HTMLButtonElement>(".restart")!;
 const knockedOut = new KnockedOut(restart);
+const slipPast = new SlipPast(
+  document.querySelector<HTMLButtonElement>(".slip-past")!,
+);
 
 window.addEventListener("resize", () => {
   resizeCanvas();
@@ -99,6 +104,7 @@ window.addEventListener("resize", () => {
   title.layout(width, height);
   stats.layout(width, height);
   knockedOut.layout(width, height);
+  slipPast.layout(width, height);
 });
 
 resizeCanvas();
@@ -106,6 +112,7 @@ slots.layout(width, height);
 title.layout(width, height);
 stats.layout(width, height);
 knockedOut.layout(width, height);
+slipPast.layout(width, height);
 
 /**
  * What a tap means. Input only reports which object was tapped; turning that
@@ -121,6 +128,7 @@ const input = new Input(
 
       if (game.player.getHealth() <= 0) {
         input.lock();
+        slipPast.hide();
         knockedOut.show();
         return;
       }
@@ -153,13 +161,19 @@ input.listen(canvas);
 title.listen(canvas, () => {
   input.unlock();
   stats.show();
+  slipPast.show();
 });
 
 const dealer = new Dealer(game, scene, slots, script, input);
 
 knockedOut.listen(() => {
   knockedOut.hide();
+  slipPast.show();
   dealer.restart();
+});
+
+slipPast.listen(() => {
+  dealer.slipPast();
 });
 
 /**
@@ -172,6 +186,7 @@ function update(dt: number) {
   scene.update(dt);
   stats.sync(game.player);
   stats.update(dt);
+  slipPast.sync(game.player.getCanSlipPast() && !input.isLocked());
 }
 
 /**

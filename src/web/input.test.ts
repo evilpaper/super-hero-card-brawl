@@ -196,6 +196,18 @@ test("Cancelling a drag should drop the object", () => {
   expect(drops).toEqual([object]);
 });
 
+test("isLocked reports whether presses are ignored", () => {
+  const { input } = setup(box());
+
+  expect(input.isLocked()).toBe(false);
+
+  input.lock();
+  expect(input.isLocked()).toBe(true);
+
+  input.unlock();
+  expect(input.isLocked()).toBe(false);
+});
+
 test("A drag should stop lifting whatever is under the pointer", () => {
   const seen: Array<number | null> = [];
   const object = box();

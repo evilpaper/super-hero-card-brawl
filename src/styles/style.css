@@ -89,6 +89,10 @@ a {
 
 /* App specific styles */
 
+:root {
+  --ink-muted: oklch(.69 .012 148);
+}
+
 .canvas {
   display: block;
   position: fixed;
@@ -136,24 +140,23 @@ a {
 }
 
 .stat__label {
-  color: oklch(.69 .012 148);
+  color: var(--ink-muted);
   font-family: "Fira Code", ui-monospace, monospace;
-  font-weight: 400;
 }
 
 .stat__value {
   min-width: 3ch;
   font-family: "Whyte Inktrap Heavy", sans-serif;
-  font-weight: bold;
   font-variant-numeric: tabular-nums;
   text-align: right;
+  font-size: 1.2em;
 }
 
 .stat__icons {
   display: inline-flex;
   align-items: center;
   width: 0.85em;
-  color: oklch(.69 .012 148);
+  color: var(--ink-muted);
 }
 
 .stat__icon {
@@ -179,6 +182,7 @@ a {
   color: #ffffff;
   font-family: "Whyte Inktrap Regular", sans-serif;
   line-height: 1;
+  white-space: nowrap;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -192,6 +196,14 @@ a {
 
 .pill:hover {
   background: rgba(255, 255, 255, 0.12);
+}
+
+.pill:disabled,
+.pill:disabled:hover {
+  border-color: var(--ink-muted);
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: default;
 }
 
 .pill:focus-visible {

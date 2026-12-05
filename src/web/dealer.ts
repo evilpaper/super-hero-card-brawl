@@ -74,6 +74,28 @@ export default class Dealer {
   }
 
   /**
+   * Leaves this Wave before every card is played. The cards go off screen
+   * first; only then do the rules shuffle the unplayed ones back and deal
+   * the next Wave. A change already running, or a Wave the rules will not
+   * leave, is ignored.
+   */
+  slipPast(): void {
+    if (this.input.isLocked() || !this.game.player.getCanSlipPast()) {
+      return;
+    }
+
+    this.input.lock();
+    this.script.wait(WAVE_PAUSE);
+    this.slots.sendOff(this.script);
+    this.script.wait(EXIT_TIME);
+    this.script.after(0, () => {
+      this.cards.forEach((card) => this.scene.remove(card));
+      this.game.slipPast();
+      this.dealWave();
+    });
+  }
+
+  /**
    * Starts a new Brawl on the same table: clears the Wave, resets the rules,
    * and deals fresh cards. Input stays locked until the deal finishes.
    */

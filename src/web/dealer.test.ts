@@ -93,6 +93,52 @@ test("The next Wave should replace the played one once it is off screen", () => 
   expect(cardsInSlots(scene)).toEqual(secondWave);
 });
 
+test("slipping past shuffles unplayed cards back and deals the next Wave", () => {
+  const { game, scene, script, input, dealer, taps } = setup();
+  dealer.dealOpeningWave();
+  run(script, scene, 1);
+  const firstWave = [...game.wave.cards];
+  const played = firstWave[0];
+  played.play();
+
+  dealer.slipPast();
+
+  run(script, scene, WAVE_PAUSE / 2);
+  expect(cardsInSlots(scene)).toEqual(firstWave);
+  tapSlot(input, 1);
+  expect(taps).toEqual([]);
+
+  run(script, scene, WAVE_PAUSE / 2 + DEAL_INTERVAL * 3 + EXIT_TIME + 1);
+
+  const secondWave = game.wave.cards;
+  expect(secondWave).toHaveLength(4);
+  expect(secondWave.includes(played)).toBe(false);
+  expect(game.deck.getCards().includes(played)).toBe(false);
+
+  for (const card of firstWave.slice(1)) {
+    const stillInPlay =
+      game.deck.getCards().includes(card) || secondWave.includes(card);
+    expect(stillInPlay).toBe(true);
+  }
+
+  expect(cardsInSlots(scene)).toEqual(secondWave);
+  tapSlot(input, 0);
+  expect(taps).toHaveLength(1);
+});
+
+test("slipping past does nothing while input is locked", () => {
+  const { game, scene, script, dealer } = setup();
+  dealer.dealOpeningWave(false);
+  run(script, scene, 1);
+  const wave = [...game.wave.cards];
+
+  dealer.slipPast();
+  run(script, scene, WAVE_PAUSE + DEAL_INTERVAL * 3 + EXIT_TIME + 1);
+
+  expect(game.wave.cards).toEqual(wave);
+  expect(cardsInSlots(scene)).toEqual(wave);
+});
+
 test("restart should clear the table, reset the Brawl, and deal a new Wave", () => {
   const { game, scene, script, input, dealer, taps } = setup();
   dealer.dealOpeningWave();
