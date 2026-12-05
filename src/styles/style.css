@@ -103,9 +103,11 @@ a {
 
 .stats {
   position: absolute;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35em;
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  column-gap: 0.35em;
+  row-gap: 0.35em;
+  align-items: baseline;
   margin: 0;
   padding: 0;
   color: #ffffff;
@@ -119,30 +121,11 @@ a {
   display: none;
 }
 
+/**
+ * Children join the parent grid so labels, values and icons share columns.
+ */
 .stat {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
-}
-
-.stat__icons {
-  display: inline-flex;
-  align-items: center;
-  width: 0.85em;
-  flex-shrink: 0;
-}
-
-.stat__icon {
-  display: block;
-  width: 0.72em;
-  height: 0.72em;
-  object-fit: contain;
-}
-
-.stat__text {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.3em;
+  display: contents;
 }
 
 .stat__label {
@@ -150,8 +133,24 @@ a {
 }
 
 .stat__value {
+  min-width: 3ch;
   font-family: "Whyte Inktrap Heavy", sans-serif;
   font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.stat__icons {
+  display: inline-flex;
+  align-items: center;
+  width: 0.85em;
+}
+
+.stat__icon {
+  display: block;
+  width: 0.72em;
+  height: 0.72em;
+  object-fit: contain;
 }
 
 /**
@@ -166,8 +165,7 @@ a {
   border-radius: 999px;
   background: transparent;
   color: #ffffff;
-  font-family: "Whyte Inktrap Heavy", sans-serif;
-  font-weight: bold;
+  font-family: "Whyte Inktrap Regular", sans-serif;
   line-height: 1;
   display: grid;
   place-items: center;
