@@ -78,7 +78,7 @@ test("Stats sits above the left of the card frame", () => {
   expect(root.style.fontSize).toBe("14px");
 });
 
-test("Stats sync writes the player's numbers", () => {
+test("Stats counts to the player's numbers", () => {
   const { root, values } = statsRoot();
   const stats = new Stats(root as unknown as HTMLElement);
   const player = new Player();
@@ -87,10 +87,25 @@ test("Stats sync writes the player's numbers", () => {
   player.setDefence(5);
   player.setStamina(9);
   stats.sync(player);
+  stats.update(1);
 
   expect(values.health.textContent).toBe("14");
   expect(values.defence.textContent).toBe("5");
   expect(values.stamina.textContent).toBe("9");
+});
+
+test("Stats shows mid values while a count is running", () => {
+  const { root, values } = statsRoot();
+  const stats = new Stats(root as unknown as HTMLElement);
+  const player = new Player();
+
+  player.setHealth(0);
+  stats.sync(player);
+  stats.update(0.2);
+
+  const mid = Number(values.health.textContent);
+  expect(mid).toBeLessThan(21);
+  expect(mid).toBeGreaterThan(0);
 });
 
 test("Stats show and hide toggle the root", () => {

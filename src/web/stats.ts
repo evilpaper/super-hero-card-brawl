@@ -1,6 +1,7 @@
 import heartUrl from "../assets/images/icons/heart.svg";
 import tileUrl from "../assets/images/icons/tile.svg";
 import Player from "../game/player";
+import Count from "./count";
 import { frame } from "./frame";
 
 /**
@@ -16,20 +17,26 @@ const ICONS: Record<string, string> = {
 
 /**
  * The player's Health, Defence and Stamina as DOM text above the left of the
- * card row. Layout follows the Slots; values are written whenever the player
- * changes, so the chrome never has to paint with the canvas.
+ * card row. Layout follows the Slots. Each number is a Count that eases to
+ * the player value when it changes.
  */
 export default class Stats {
   private root: HTMLElement;
-  private health: HTMLElement;
-  private defence: HTMLElement;
-  private stamina: HTMLElement;
+  private healthNode: HTMLElement;
+  private defenceNode: HTMLElement;
+  private staminaNode: HTMLElement;
+  private health: Count;
+  private defence: Count;
+  private stamina: Count;
 
   constructor(root: HTMLElement) {
     this.root = root;
-    this.health = valueNode(root, "health");
-    this.defence = valueNode(root, "defence");
-    this.stamina = valueNode(root, "stamina");
+    this.healthNode = valueNode(root, "health");
+    this.defenceNode = valueNode(root, "defence");
+    this.staminaNode = valueNode(root, "stamina");
+    this.health = new Count(readNumber(this.healthNode));
+    this.defence = new Count(readNumber(this.defenceNode));
+    this.stamina = new Count(readNumber(this.staminaNode));
     wireIcons(root);
   }
 
@@ -50,13 +57,26 @@ export default class Stats {
   }
 
   /**
-   * Writes the three numbers from the player. Safe to call every frame; the
-   * DOM only updates when a value changes.
+   * Points each Count at the player's current numbers. The visible digits
+   * catch up in update().
    */
   sync(player: Player): void {
-    setValue(this.health, player.getHealth());
-    setValue(this.defence, player.getDefence());
-    setValue(this.stamina, player.getStamina());
+    this.health.setTarget(player.getHealth());
+    this.defence.setTarget(player.getDefence());
+    this.stamina.setTarget(player.getStamina());
+  }
+
+  /**
+   * Advances the counts and writes whole numbers into the DOM.
+   */
+  update(dt: number): void {
+    this.health.update(dt);
+    this.defence.update(dt);
+    this.stamina.update(dt);
+
+    writeNumber(this.healthNode, this.health.getDisplay());
+    writeNumber(this.defenceNode, this.defence.getDisplay());
+    writeNumber(this.staminaNode, this.stamina.getDisplay());
   }
 
   show(): void {
@@ -89,7 +109,11 @@ function wireIcons(root: HTMLElement): void {
   });
 }
 
-function setValue(node: HTMLElement, value: number): void {
+function readNumber(node: HTMLElement): number {
+  return Number(node.textContent) || 0;
+}
+
+function writeNumber(node: HTMLElement, value: number): void {
   const next = String(value);
 
   if (node.textContent !== next) {

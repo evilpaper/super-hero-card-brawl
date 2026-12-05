@@ -170,6 +170,8 @@ knockedOut.listen(() => {
 function update(dt: number) {
   script.update(dt);
   scene.update(dt);
+  stats.sync(game.player);
+  stats.update(dt);
 }
 
 /**
@@ -182,7 +184,6 @@ function draw() {
   ctx.fillRect(0, 0, width, height);
   scene.draw(ctx);
   knockedOut.draw(ctx);
-  stats.sync(game.player);
   title.draw(ctx);
 }
 
