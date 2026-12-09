@@ -37,7 +37,6 @@ function statsRoot() {
     style: {
       left: "",
       bottom: "",
-      fontSize: "",
     },
     querySelector(selector: string) {
       if (selector === '[data-stat="health"] .stat__value') {
@@ -75,7 +74,6 @@ test("Stats sits above the left of the card frame", () => {
   expect(root.style.bottom).toBe(
     `${height - box.top + STAT_GAP * box.scale}px`,
   );
-  expect(root.style.fontSize).toBe("14px");
 });
 
 test("Stats counts to the player's numbers", () => {

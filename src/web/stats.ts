@@ -53,7 +53,6 @@ export default class Stats {
 
     style.left = `${box.left}px`;
     style.bottom = `${height - box.top + STAT_GAP * box.scale}px`;
-    style.fontSize = `${Math.max(12, Math.round(14 * box.scale))}px`;
   }
 
   /**

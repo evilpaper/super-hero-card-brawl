@@ -113,6 +113,10 @@ a {
   pointer-events: none;
 }
 
+/**
+ * Readout above the left of the card row.
+ * JavaScript only sets where it sits. Type size lives here.
+ */
 .stats {
   position: absolute;
   display: flex;
@@ -121,6 +125,7 @@ a {
   padding: 0;
   color: var(--ink);
   font-family: "Whyte Inktrap Regular", sans-serif;
+ font-size: 1rem;
   line-height: 1.15;
   list-style: none;
   user-select: none;
@@ -176,7 +181,7 @@ a {
 .pill {
   position: absolute;
   margin: 0;
-  padding: 0.6rem 1.2rem;
+  padding: 0.4rem 1.2rem;
   border-style: solid;
   border-width: 1px;
   border-color: var(--ink);
