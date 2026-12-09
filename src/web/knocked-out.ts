@@ -5,20 +5,9 @@ const INK = "#ffffff";
 const MESSAGE = "Ouch, you are knocked out!";
 
 /**
- * Restart pill size at full card scale, in CSS pixels.
- */
-const BUTTON_WIDTH = 88;
-const BUTTON_HEIGHT = 26;
-
-/**
  * Gap between the card row and the Restart pill, in CSS pixels at full size.
  */
 const BUTTON_GAP = 20;
-
-/**
- * Stroke width of the Restart pill outline.
- */
-const BUTTON_STROKE = 1.5;
 
 /**
  * Knocked out overlay: dims the table and paints the loss line on the canvas.
@@ -95,7 +84,7 @@ export default class KnockedOut {
   }
 
   /**
-   * Pins the pill under the right edge of the card frame.
+   * Pins the pill's right edge to the right edge of the card frame.
    */
   private placeButton(): void {
     if (this.width <= 0 || this.height <= 0) {
@@ -103,16 +92,10 @@ export default class KnockedOut {
     }
 
     const box = frame(this.width, this.height);
-    const buttonW = BUTTON_WIDTH * box.scale;
-    const buttonH = BUTTON_HEIGHT * box.scale;
     const style = this.button.style;
 
-    style.left = `${box.right - buttonW}px`;
+    style.right = `${this.width - box.right}px`;
     style.top = `${box.bottom + BUTTON_GAP * box.scale}px`;
-    style.width = `${buttonW}px`;
-    style.height = `${buttonH}px`;
-    style.fontSize = `${buttonSize(this.width)}px`;
-    style.borderWidth = `${BUTTON_STROKE * Math.max(box.scale, 0.75)}px`;
   }
 }
 
@@ -123,9 +106,3 @@ function messageSize(width: number): number {
   return Math.max(20, Math.min(36, width * 0.032)) * 2;
 }
 
-/**
- * Restart label size; a touch smaller than the loss line.
- */
-function buttonSize(width: number): number {
-  return Math.max(11, Math.min(13, width * 0.012));
-}

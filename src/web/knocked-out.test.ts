@@ -3,12 +3,9 @@ import { frame } from "./frame";
 import KnockedOut from "./knocked-out";
 
 /**
- * Pill size at full card scale. Matches the constants in knocked-out.ts.
+ * Gap under the card row. Matches the constant in knocked-out.ts.
  */
-const BUTTON_WIDTH = 88;
-const BUTTON_HEIGHT = 26;
 const BUTTON_GAP = 20;
-const BUTTON_STROKE = 1.5;
 
 /**
  * A button stand-in. Tests run in node, where there is no document.
@@ -25,12 +22,8 @@ function restartButton() {
       hidden = value;
     },
     style: {
-      left: "",
+      right: "",
       top: "",
-      width: "",
-      height: "",
-      fontSize: "",
-      borderWidth: "",
     },
     addEventListener(_type: "click", listener: () => void) {
       listeners.push(listener);
@@ -115,17 +108,9 @@ test("Restart sits under the right of the card frame", () => {
   knockedOut.layout(width, height);
 
   const box = frame(width, height);
-  const buttonW = BUTTON_WIDTH * box.scale;
-  const buttonH = BUTTON_HEIGHT * box.scale;
 
-  expect(button.style.left).toBe(`${box.right - buttonW}px`);
+  expect(button.style.right).toBe(`${width - box.right}px`);
   expect(button.style.top).toBe(`${box.bottom + BUTTON_GAP * box.scale}px`);
-  expect(button.style.width).toBe(`${buttonW}px`);
-  expect(button.style.height).toBe(`${buttonH}px`);
-  expect(button.style.fontSize).toBe("13px");
-  expect(button.style.borderWidth).toBe(
-    `${BUTTON_STROKE * Math.max(box.scale, 0.75)}px`,
-  );
 });
 
 test("Restart click is delivered only while showing", () => {

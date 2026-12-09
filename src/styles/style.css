@@ -90,6 +90,7 @@ a {
 /* App specific styles */
 
 :root {
+  --ink: oklch(.97 .004 184);
   --ink-muted: oklch(.69 .012 148);
 }
 
@@ -114,14 +115,11 @@ a {
 
 .stats {
   position: absolute;
-  display: grid;
-  grid-template-columns: max-content max-content max-content;
-  column-gap: 0.35em;
-  row-gap: 0.35em;
-  align-items: baseline;
+  display: flex;
+  gap: 1rem;
   margin: 0;
   padding: 0;
-  color: #ffffff;
+  color: var(--ink);
   font-family: "Whyte Inktrap Regular", sans-serif;
   line-height: 1.15;
   list-style: none;
@@ -136,50 +134,55 @@ a {
  * Children join the parent grid so labels, values and icons share columns.
  */
 .stat {
-  display: contents;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .stat__label {
   color: var(--ink-muted);
-  font-family: "Fira Code", ui-monospace, monospace;
+  display: flex;
+  font-size: 1em;
 }
 
 .stat__value {
-  min-width: 3ch;
+  min-width: 1ch;
   font-family: "Whyte Inktrap Heavy", sans-serif;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  font-size: 1.2em;
 }
 
-.stat__icons {
-  display: inline-flex;
+.stat__icon-container {
+  display: flex;
   align-items: center;
-  width: 0.85em;
-  color: var(--ink-muted);
+  justify-content: center;
 }
 
 .stat__icon {
+  color: var(--ink-muted);
   display: block;
-  width: 0.72em;
-  height: 0.72em;
+  width: 0.8rem;
+  height: 0.8em;
   background-color: currentColor;
   -webkit-mask: var(--stat-icon) center / contain no-repeat;
   mask: var(--stat-icon) center / contain no-repeat;
 }
 
 /**
- * Capsule chrome shared by Restart and later action pills.
+ * Capsule chrome shared by Slip past and Restart.
+ * JavaScript only sets where a pill sits. Size, type, and stroke live here,
+ * and the label sets the width through the horizontal padding.
  */
 .pill {
   position: absolute;
   margin: 0;
-  padding: 0;
+  padding: 0.6rem 1.2rem;
   border-style: solid;
-  border-color: #ffffff;
+  border-width: 1px;
+  border-color: var(--ink);
   border-radius: 999px;
   background: transparent;
-  color: #ffffff;
+  color: var(--ink);
   font-family: "Whyte Inktrap Regular", sans-serif;
   line-height: 1;
   white-space: nowrap;

@@ -26,11 +26,8 @@ function pill() {
     },
     style: {
       left: "",
+      right: "",
       top: "",
-      width: "",
-      height: "",
-      fontSize: "",
-      borderWidth: "",
     },
     addEventListener(_type: "click", listener: () => void) {
       listeners.push(listener);
@@ -96,9 +93,6 @@ test("Slip past sits on Restart's line, at the left of the card frame", () => {
 
   expect(slipButton.style.left).toBe(`${box.left}px`);
   expect(slipButton.style.top).toBe(restartButton.style.top);
-  expect(slipButton.style.height).toBe(restartButton.style.height);
-  expect(slipButton.style.fontSize).toBe(restartButton.style.fontSize);
-  expect(slipButton.style.borderWidth).toBe(restartButton.style.borderWidth);
 });
 
 test("Slip past click is delivered only while shown and enabled", () => {
