@@ -1,6 +1,6 @@
 # Own the game loop on Canvas 2D, no runtime dependencies
 
-The browser game is drawn on a single Canvas 2D element, and we own the whole render and interaction loop instead of using the DOM, an animation library, or an engine like PixiJS or Phaser. The goal is a juicy, motion-rich feel (Balatro, Card Crawl) from a small amount of code we fully understand. TypeScript, Vite and Vitest stay as build-time tools; nothing ships at runtime.
+The browser game is drawn with Canvas 2D, and we own the whole render and interaction loop instead of using the DOM for the cards, an animation library, or an engine like PixiJS or Phaser. ADR 0003 supersedes the single canvas: the cards paint on a second canvas above the HUD. The loop described here is unchanged. The goal is a juicy, motion-rich feel (Balatro, Card Crawl) from a small amount of code we fully understand. TypeScript, Vite and Vitest stay as build-time tools; nothing ships at runtime.
 
 The shape is borrowed from LÖVE, the framework Balatro is built on:
 

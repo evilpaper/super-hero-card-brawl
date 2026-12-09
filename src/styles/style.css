@@ -40,6 +40,7 @@ body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
+  background: #17171a;
 }
 
 *,
@@ -94,7 +95,12 @@ a {
   --ink-muted: oklch(.69 .012 148);
 }
 
-.canvas {
+/**
+ * Full-window surface under the HUD. It catches clicks that miss the pills
+ * and paints the title and the endings. The page itself is the table colour.
+ */
+.canvas,
+.cards {
   display: block;
   position: fixed;
   inset: 0;
@@ -104,13 +110,38 @@ a {
 }
 
 /**
- * HUD chrome sits over the canvas. Clicks fall through except on pills.
+ * The Wave, above the HUD, transparent everywhere there is no card. It
+ * ignores the pointer, so a pill underneath still receives the click, and a
+ * dragged card can cross the whole window without being clipped.
+ */
+.cards {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/**
+ * HUD chrome sits over the full-window canvas and under the cards. Clicks
+ * fall through except on pills. While the title or an ending is up, the dim
+ * covers the cards and the HUD moves above it, so the stats and Restart stay
+ * readable.
  */
 .hud {
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+}
+
+body.is-covered .cards {
+  z-index: 0;
+}
+
+body.is-covered .canvas {
+  z-index: 1;
+}
+
+body.is-covered .hud {
+  z-index: 2;
 }
 
 /**

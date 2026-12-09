@@ -35,12 +35,15 @@ function loadFonts() {
 }
 
 /**
- * The page owns the element so CSS can cover the window. The context is taken
- * once and reused, because every frame draws into the same surface.
+ * The page owns both elements. The lower canvas catches clicks and paints
+ * the title and the endings. The upper one is transparent and paints only
+ * the Wave, above the HUD. Each context is taken once.
  */
 const canvas = document.querySelector<HTMLCanvasElement>(".canvas")!;
+const cards = document.querySelector<HTMLCanvasElement>(".cards")!;
 
 const ctx = canvas.getContext("2d")!;
+const cardsCtx = cards.getContext("2d")!;
 
 /**
  * Layout size in CSS pixels. Centering and drawing use these rather than the
@@ -51,16 +54,34 @@ let height = 0;
 
 /**
  * The backing store is in device pixels and the window is in CSS pixels.
- * Both are updated together, and the context is scaled so one CSS pixel stays
- * one unit of game space. Otherwise cards look soft or the wrong size.
+ * Both surfaces cover the window and share one scale, so a card drawn above
+ * the HUD sits on the same pixel it would on the table. Otherwise a dragged
+ * card would jump, or be clipped at the edge of a smaller canvas.
  */
 function resizeCanvas() {
   const dpr = window.devicePixelRatio || 1;
   width = window.innerWidth;
   height = window.innerHeight;
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sizeSurface(canvas, ctx, dpr);
+  sizeSurface(cards, cardsCtx, dpr);
+}
+
+/**
+ * Assigning width clears the context transform, so the scale is set after.
+ * Inline position from an older layout is cleared so the canvas stays full window.
+ */
+function sizeSurface(
+  surface: HTMLCanvasElement,
+  context: CanvasRenderingContext2D,
+  dpr: number,
+) {
+  surface.style.left = "";
+  surface.style.top = "";
+  surface.style.width = "";
+  surface.style.height = "";
+  surface.width = Math.round(width * dpr);
+  surface.height = Math.round(height * dpr);
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 /**
@@ -205,20 +226,32 @@ function update(dt: number) {
   stats.sync(game.player);
   stats.update(dt);
   slipPast.sync(game.player.getCanSlipPast() && !input.isLocked());
+  syncCover();
 }
 
 /**
- * The canvas keeps the previous frame, so each frame paints a flat background
- * before the scene. Without the clear, sprites would smear as they move.
- * Stats and Restart live in the DOM; the title still paints last on the canvas.
+ * The title and the endings cover the cards. The HUD then sits above that
+ * dim. During play the cards sit above the HUD.
+ */
+function syncCover() {
+  const covered =
+    title.isShowing() || knockedOut.isShowing() || victory.isShowing();
+  document.body.classList.toggle("is-covered", covered);
+}
+
+/**
+ * The card canvas is cleared, not filled, so the page shows through around
+ * the cards. The full-window canvas is cleared the same way and then paints
+ * only the title or an ending. Stats and Restart live in the DOM.
  */
 function draw() {
-  ctx.fillStyle = "#17171a";
-  ctx.fillRect(0, 0, width, height);
-  scene.draw(ctx);
+  ctx.clearRect(0, 0, width, height);
   knockedOut.draw(ctx);
   victory.draw(ctx);
   title.draw(ctx);
+
+  cardsCtx.clearRect(0, 0, width, height);
+  scene.draw(cardsCtx);
 }
 
 /**
