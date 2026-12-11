@@ -5,14 +5,22 @@ import { defineConfig, type Connect, type Plugin } from "vite";
 const root = fileURLToPath(new URL(".", import.meta.url));
 
 /**
+ * Asset URLs are prefixed with this path. Locally the game is served from
+ * /superherocardbrawl/. The Pages workflow sets PAGES_BASE so the published
+ * build matches /super-hero-card-brawl/ on github.io.
+ */
+const base = process.env.PAGES_BASE ?? "/";
+
+/**
  * cards/index.html is the catalog. This serves it at /cards as well as
  * /cards/, so the address can be typed without a trailing slash.
  */
-function cardsPage(): Plugin {
+function cardsPage(publicBase: string): Plugin {
+  const cardsPath = `${publicBase.replace(/\/$/, "")}/cards`;
   const serveCards: Connect.NextHandleFunction = (req, _res, next) => {
     const path = req.url?.split("?")[0];
-    if (path === "/superherocardbrawl/cards") {
-      req.url = "/superherocardbrawl/cards/index.html";
+    if (path === cardsPath) {
+      req.url = `${cardsPath}/index.html`;
     }
     next();
   };
@@ -29,13 +37,8 @@ function cardsPage(): Plugin {
 }
 
 export default defineConfig({
-  /**
-   * Vite by default assumes that our project will be served from the root (/) of the server.
-   * Since we serve it from a subdirectory (e.g., ourdomain.com/superherocardbrawl),
-   * the paths to assets like images, CSS, and JavaScript files may break if we don't specify the exact base.
-   * */
-  base: "/superherocardbrawl/", // Replace with subdirectory if any
-  plugins: [cardsPage()],
+  base,
+  plugins: [cardsPage(base)],
   /**
    * The game and the card catalog are separate pages. MPA mode keeps a
    * visit to /cards from falling through to the game.
