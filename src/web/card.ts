@@ -64,6 +64,14 @@ const LEAN_PER_SPEED = 0.0005;
 const LEAN_MAX = 0.5;
 
 /**
+ * How far a resting card rocks, in radians, and how fast that rock turns
+ * around. Each card keeps its own phase and pace, so neighbours do not
+ * move together. The rock fades while the card is lifted.
+ */
+const SWAY = 0.07;
+const SWAY_SPEED = 0.9;
+
+/**
  * How one Card looks and moves on screen.
  * Position, rotation and scale are springs: moveTo() sets targets and
  * update() chases them. Scale is relative to CARD_WIDTH by CARD_HEIGHT.
@@ -73,7 +81,8 @@ const LEAN_MAX = 0.5;
  * that state.
  *
  * Hover is more springs on top of that pose: a lift and a short flick as
- * the pointer arrives. moveTo() still owns where the card sits.
+ * the pointer arrives. A slow rock turns each card on its own while it
+ * rests. moveTo() still owns where the card sits.
  */
 export default class Card implements DisplayObject {
   private card: GameCard;
@@ -89,6 +98,8 @@ export default class Card implements DisplayObject {
   private previousX: number;
   private depth: number;
   private age: number;
+  private swayPhase: number;
+  private swaySpeed: number;
 
   constructor(card: GameCard) {
     this.card = card;
@@ -104,6 +115,8 @@ export default class Card implements DisplayObject {
     this.previousX = 0;
     this.depth = 0;
     this.age = 0;
+    this.swayPhase = Math.random() * Math.PI * 2;
+    this.swaySpeed = SWAY_SPEED * (0.8 + Math.random() * 0.4);
   }
 
   getCard(): GameCard {
@@ -219,7 +232,9 @@ export default class Card implements DisplayObject {
   draw(ctx: CanvasRenderingContext2D): void {
     ctx.save();
     ctx.translate(this.x.getValue(), this.y.getValue());
-    ctx.rotate(this.rotation.getValue() + this.shake.getValue());
+    ctx.rotate(
+      this.rotation.getValue() + this.shake.getValue() + this.getSway(),
+    );
     ctx.scale(this.getWidthScale(), this.getHeightScale());
 
     if (this.isFaceDown()) {
@@ -265,6 +280,32 @@ export default class Card implements DisplayObject {
   private isFaceDown(): boolean {
     return this.flip.getValue() > 0.5;
   }
+
+  /**
+   * A slow rock around the pose. Nothing while the card is lifted, and
+   * nothing when the player prefers reduced motion.
+   */
+  private getSway(): number {
+    if (prefersReducedMotion()) {
+      return 0;
+    }
+
+    const resting = 1 - this.hover.getValue();
+    return (
+      Math.sin(this.age * this.swaySpeed + this.swayPhase) * SWAY * resting
+    );
+  }
+}
+
+/**
+ * Matches the setting the counts already follow, so a rock does not play
+ * when motion is turned down.
+ */
+function prefersReducedMotion(): boolean {
+  return (
+    typeof matchMedia !== "undefined" &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 /**

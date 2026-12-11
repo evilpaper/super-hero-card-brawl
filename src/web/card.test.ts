@@ -70,6 +70,78 @@ test("A card should stop being tappable once it is played", () => {
   expect(card.isTappable()).toBe(false);
 });
 
+/**
+ * The first rotate is the card's own pose. Later rotates belong to the art.
+ */
+function drawnRotation(card: Card): number {
+  let rotation = 0;
+  let first = true;
+  const ctx = new Proxy({} as CanvasRenderingContext2D, {
+    get(_target, property) {
+      if (property === "rotate") {
+        return (angle: number) => {
+          if (first) {
+            rotation = angle;
+            first = false;
+          }
+        };
+      }
+
+      return () => undefined;
+    },
+    set() {
+      return true;
+    },
+  });
+
+  card.draw(ctx);
+  return rotation;
+}
+
+test("A resting card rocks back and forth", () => {
+  const card = makeCard();
+  card.placeAt(0, 0);
+  const angles: number[] = [];
+
+  for (let frame = 0; frame < 8 * 60; frame++) {
+    card.update(1 / 60);
+    angles.push(drawnRotation(card));
+  }
+
+  expect(Math.max(...angles)).toBeGreaterThan(0.03);
+  expect(Math.min(...angles)).toBeLessThan(-0.03);
+});
+
+test("Neighbouring cards rock on their own", () => {
+  const left = makeCard();
+  const right = makeCard();
+  left.placeAt(0, 0);
+  right.placeAt(0, 0);
+  const leftAngles: number[] = [];
+  const rightAngles: number[] = [];
+
+  for (let frame = 0; frame < 8 * 60; frame++) {
+    left.update(1 / 60);
+    right.update(1 / 60);
+    leftAngles.push(drawnRotation(left));
+    rightAngles.push(drawnRotation(right));
+  }
+
+  expect(leftAngles).not.toEqual(rightAngles);
+});
+
+test("A lifted card lets the rock fade", () => {
+  const card = makeCard();
+  card.placeAt(0, 0);
+  card.setPointer(0, 0);
+
+  for (let frame = 0; frame < 90; frame++) {
+    card.update(1 / 60);
+  }
+
+  expect(Math.abs(drawnRotation(card))).toBeLessThan(0.02);
+});
+
 test("A grabbed card should stay lifted after the pointer leaves", () => {
   const card = makeCard();
   card.placeAt(0, 0);

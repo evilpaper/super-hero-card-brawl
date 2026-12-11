@@ -5,9 +5,10 @@ export const SLOT_COUNT = 4;
 
 /**
  * Space between Slots and around the edge of the window, in CSS pixels at
- * full card size. Both shrink with the cards.
+ * full card size. Both shrink with the cards. The gap is small so the row
+ * sits close, the way a hand of cards does.
  */
-const GAP = 24;
+const GAP = 8;
 const MARGIN = 24;
 
 /**
