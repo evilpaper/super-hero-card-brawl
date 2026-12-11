@@ -1,5 +1,3 @@
-import heartUrl from "../assets/images/icons/heart.svg";
-import tileUrl from "../assets/images/icons/tile.svg";
 import Player from "../game/player";
 import Count from "./count";
 import { frame } from "./frame";
@@ -9,11 +7,6 @@ import { frame } from "./frame";
  * full card scale.
  */
 const STAT_GAP = 28;
-
-const ICONS: Record<string, string> = {
-  heart: heartUrl,
-  tile: tileUrl,
-};
 
 /**
  * The player's Health, Defence and Stamina as DOM text above the left of the
@@ -37,7 +30,6 @@ export default class Stats {
     this.health = new Count(readNumber(this.healthNode));
     this.defence = new Count(readNumber(this.defenceNode));
     this.stamina = new Count(readNumber(this.staminaNode));
-    wireIcons(root);
   }
 
   /**
@@ -95,17 +87,6 @@ function valueNode(root: HTMLElement, name: string): HTMLElement {
   }
 
   return node;
-}
-
-function wireIcons(root: HTMLElement): void {
-  root.querySelectorAll<HTMLElement>("[data-icon]").forEach((icon) => {
-    const key = icon.dataset.icon;
-    const src = key ? ICONS[key] : undefined;
-
-    if (src) {
-      icon.style.setProperty("--stat-icon", `url("${src}")`);
-    }
-  });
 }
 
 function readNumber(node: HTMLElement): number {

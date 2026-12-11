@@ -18,20 +18,6 @@ function statsRoot() {
     stamina: { textContent: "0" },
   };
 
-  const icons = [
-    { dataset: { icon: "heart" }, style: { setProperty(_name: string, _value: string) {} }, mask: "" },
-    { dataset: { icon: "tile" }, style: { setProperty(_name: string, _value: string) {} }, mask: "" },
-    { dataset: { icon: "tile" }, style: { setProperty(_name: string, _value: string) {} }, mask: "" },
-  ];
-
-  for (const icon of icons) {
-    icon.style.setProperty = (name: string, value: string) => {
-      if (name === "--stat-icon") {
-        icon.mask = value;
-      }
-    };
-  }
-
   const root = {
     hidden: true,
     style: {
@@ -50,15 +36,9 @@ function statsRoot() {
       }
       return null;
     },
-    querySelectorAll(selector: string) {
-      if (selector === "[data-icon]") {
-        return icons;
-      }
-      return [];
-    },
   };
 
-  return { root, values, icons };
+  return { root, values };
 }
 
 test("Stats sits above the left of the card frame", () => {
@@ -117,13 +97,4 @@ test("Stats show and hide toggle the root", () => {
 
   stats.hide();
   expect(root.hidden).toBe(true);
-});
-
-test("Stats wires icon sources from the asset map", () => {
-  const { root, icons } = statsRoot();
-  new Stats(root as unknown as HTMLElement);
-
-  expect(icons[0].mask).toContain("heart");
-  expect(icons[1].mask).toContain("tile");
-  expect(icons[2].mask).toContain("tile");
 });

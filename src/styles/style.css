@@ -167,7 +167,7 @@ body.is-covered .hud {
 }
 
 /**
- * Children join the parent grid so labels, values and icons share columns.
+ * Label and value sit in a row.
  */
 .stat {
   display: flex;
@@ -179,6 +179,7 @@ body.is-covered .hud {
   color: var(--ink-muted);
   display: flex;
   font-size: 1em;
+  letter-spacing: 0.05em;
 }
 
 .stat__value {
@@ -186,22 +187,6 @@ body.is-covered .hud {
   font-family: "Whyte Inktrap Heavy", sans-serif;
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-
-.stat__icon-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.stat__icon {
-  color: var(--ink-muted);
-  display: block;
-  width: 0.8rem;
-  height: 0.8em;
-  background-color: currentColor;
-  -webkit-mask: var(--stat-icon) center / contain no-repeat;
-  mask: var(--stat-icon) center / contain no-repeat;
 }
 
 /**
