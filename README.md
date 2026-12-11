@@ -1,17 +1,18 @@
 # Super Hero Card Brawl
 
-A Donsol-style card game featuring characters from Capcom's fighting franchises. Fully responsive and playable on any device.
+A Donsol-style card game. Fully responsive and playable on any device with a browser. At least almost.
 
-This is a non-commercial personal project. Made for fun! [Play it here](https://evilpaper.com/superherocardbrawl/)
+Made for fun!  
+[Play it here](https://evilpaper.com/superherocardbrawl/)
 
-Donsol was originally created by John Eternal—or so it seems. [Read the story here](https://boingboing.net/2015/04/16/the-clone-that-wasnt.html). I encountered it through Hundred Rabbits awesome version. [Donsol](https://100r.co/site/donsol.html)
+Originally created by John Eternal, or so it seems. [Read the story here](https://boingboing.net/2015/04/16/the-clone-that-wasnt.html). Picked up from Hundred Rabbits awesome version(s). [Donsol](https://100r.co/site/donsol.html)
 
 ## Built with
 
 - pnpm
 - TypeScript
 - Vite
-- Canvas 2D (no runtime dependencies)
+- Canvas
 
 ## Running Locally
 
