@@ -5,6 +5,13 @@
   src: url("../assets/fonts/ABCWhyteInktrap-Book.woff2") format("woff2");
 }
 
+:root {
+  --table: oklch(.21 .006 286);
+  --ink: oklch(.97 .004 184);
+  --suit-red: oklch(.54 .198 25);
+  --stock: oklch(.98 .012 92);
+}
+
 html {
   box-sizing: border-box;
 }
@@ -17,8 +24,8 @@ html {
 
 body {
   margin: 0;
-  background: #17171a ;
-  color: oklch(.97 .004 184);
+  background: var(--table);
+  color: var(--ink);
   font-family: "Whyte Inktrap Book", sans-serif;
   font-size: 0.875rem;
   line-height: 1.3;
@@ -49,7 +56,7 @@ h1 {
 }
 
 .suit h2.is-red {
-  color: #c9252d;
+  color: var(--suit-red);
 }
 
 .suit__cards {
@@ -70,7 +77,7 @@ h1 {
   width: 100%;
   height: auto;
   aspect-ratio: 512 / 716;
-  background: #fbf8ef;
+  background: var(--stock);
   border-radius: calc(30 / 512 * 100%);
 }
 

@@ -14,8 +14,8 @@ const STAT_GAP = 28;
 function statsRoot() {
   const values = {
     health: { textContent: "21" },
-    defence: { textContent: "0" },
-    stamina: { textContent: "0" },
+    defence: { textContent: "00" },
+    stamina: { textContent: "00" },
   };
 
   const root = {
@@ -68,8 +68,8 @@ test("Stats counts to the player's numbers", () => {
   stats.update(1);
 
   expect(values.health.textContent).toBe("14");
-  expect(values.defence.textContent).toBe("5");
-  expect(values.stamina.textContent).toBe("9");
+  expect(values.defence.textContent).toBe("05");
+  expect(values.stamina.textContent).toBe("09");
 });
 
 test("Stats shows mid values while a count is running", () => {

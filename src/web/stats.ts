@@ -93,8 +93,11 @@ function readNumber(node: HTMLElement): number {
   return Number(node.textContent) || 0;
 }
 
+/**
+ * Two digits, so 0 through 9 occupy the same width as 10 through 22.
+ */
 function writeNumber(node: HTMLElement, value: number): void {
-  const next = String(value);
+  const next = String(value).padStart(2, "0");
 
   if (node.textContent !== next) {
     node.textContent = next;
