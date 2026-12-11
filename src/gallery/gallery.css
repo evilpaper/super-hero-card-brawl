@@ -1,0 +1,83 @@
+@font-face {
+  font-family: "Whyte Inktrap Book";
+  font-style: normal;
+  font-weight: normal;
+  src: url("../assets/fonts/ABCWhyteInktrap-Book.woff2") format("woff2");
+}
+
+html {
+  box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  background: #17171a ;
+  color: oklch(.97 .004 184);
+  font-family: "Whyte Inktrap Book", sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.catalog {
+  padding: 3rem 6rem;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.25rem;
+  font-weight: normal;
+}
+
+.suit + .suit {
+  margin-top: 2rem;
+}
+
+.suit h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: normal;
+}
+
+.suit h2 span {
+  margin-right: 0.35rem;
+}
+
+.suit h2.is-red {
+  color: #c9252d;
+}
+
+.suit__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 1.5rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  margin: 0;
+}
+
+.card canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 512 / 716;
+  background: #fbf8ef;
+  border-radius: calc(30 / 512 * 100%);
+}
+
+.card figcaption {
+  margin-top: 0.5rem;
+}
+
+.empty {
+  margin: 0;
+}
