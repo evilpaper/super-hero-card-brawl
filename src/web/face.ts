@@ -186,7 +186,7 @@ function drawCourtCard(
 
   const drawHalf = () => {
     ctx.fillStyle = color;
-    ctx.font = "700 168px Georgia, serif";
+    ctx.font = "700 168px Whyte Inktrap Heavy, serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, 178, 226);
