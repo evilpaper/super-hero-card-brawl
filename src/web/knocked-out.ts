@@ -1,8 +1,19 @@
 import { frame } from "./frame";
+import { wrap } from "./wrap";
 
 const DIM = "rgba(0, 0, 0, 0.72)";
 const INK = "#ffffff";
 const MESSAGE = "Ouch, you are knocked out!";
+
+/**
+ * Share of the canvas width the message may fill before it wraps.
+ */
+const MESSAGE_WIDTH = 0.88;
+
+/**
+ * Distance between wrapped lines, as a multiple of the font size.
+ */
+const LINE_HEIGHT = 1.1;
 
 /**
  * Gap between the card row and the Restart pill, in CSS pixels at full size.
@@ -67,7 +78,18 @@ export default class KnockedOut {
     ctx.fillStyle = INK;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(this.message, this.width / 2, this.height / 2);
+
+    const lines = wrap(
+      this.message,
+      this.width * MESSAGE_WIDTH,
+      (line) => ctx.measureText(line).width,
+    );
+    const lineHeight = fontSize * LINE_HEIGHT;
+    const top = this.height / 2 - ((lines.length - 1) * lineHeight) / 2;
+
+    lines.forEach((line, index) => {
+      ctx.fillText(line, this.width / 2, top + index * lineHeight);
+    });
   }
 
   /**

@@ -8,6 +8,11 @@ import KnockedOut from "./knocked-out";
 const BUTTON_GAP = 20;
 
 /**
+ * Fake text width: every character is 20 pixels wide, whatever the font.
+ */
+const measureText = (text: string) => ({ width: text.length * 20 });
+
+/**
  * A button stand-in. Tests run in node, where there is no document.
  */
 function restartButton() {
@@ -66,6 +71,7 @@ test("draw is a no-op while hidden", () => {
   const ctx = {
     fillRect: () => calls.push("fill"),
     fillText: () => calls.push("text"),
+    measureText,
     fillStyle: "",
     font: "",
     textAlign: "left",
@@ -88,6 +94,7 @@ test("draw dims the table and paints the loss line while showing", () => {
   const ctx = {
     fillRect: () => {},
     fillText: (text: string) => texts.push(text),
+    measureText,
     fillStyle: "",
     font: "",
     textAlign: "left",
@@ -97,6 +104,38 @@ test("draw dims the table and paints the loss line while showing", () => {
   knockedOut.draw(ctx);
 
   expect(texts).toEqual(["Ouch, you are knocked out!"]);
+});
+
+test("on a narrow screen the loss line wraps into a block centred on the canvas", () => {
+  const knockedOut = new KnockedOut(
+    restartButton() as unknown as HTMLButtonElement,
+  );
+  const width = 375;
+  const height = 700;
+  knockedOut.layout(width, height);
+  knockedOut.show();
+
+  const lines: Array<{ text: string; x: number; y: number }> = [];
+  const ctx = {
+    fillRect: () => {},
+    fillText: (text: string, x: number, y: number) =>
+      lines.push({ text, x, y }),
+    measureText,
+    fillStyle: "",
+    font: "",
+    textAlign: "left",
+    textBaseline: "top",
+  } as unknown as CanvasRenderingContext2D;
+
+  knockedOut.draw(ctx);
+
+  expect(lines.map((line) => line.text)).toEqual([
+    "Ouch, you are",
+    "knocked out!",
+  ]);
+  expect(lines.every((line) => line.x === width / 2)).toBe(true);
+  expect(lines[0].y).toBeLessThan(height / 2);
+  expect((lines[0].y + lines[1].y) / 2).toBe(height / 2);
 });
 
 test("Restart sits under the right of the card frame", () => {

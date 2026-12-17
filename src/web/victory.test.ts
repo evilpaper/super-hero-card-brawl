@@ -49,6 +49,7 @@ function paintContext() {
   const raw = {
     fillRect: () => {},
     fillText: (text: string) => texts.push(text),
+    measureText: (text: string) => ({ width: text.length * 20 }),
     fillStyle: "",
     font: "",
     textAlign: "left",
@@ -89,6 +90,7 @@ test("draw is a no-op while hidden", () => {
   const ctx = {
     fillRect: () => calls.push("fill"),
     fillText: () => calls.push("text"),
+    measureText: (text: string) => ({ width: text.length * 20 }),
     fillStyle: "",
     font: "",
     textAlign: "left",
