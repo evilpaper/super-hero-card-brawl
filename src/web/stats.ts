@@ -6,11 +6,11 @@ import { frame } from "./frame";
  * Gap between the card tops and the bottom of the stats, in CSS pixels at
  * full card scale.
  */
-const STAT_GAP = 28;
+export const STAT_GAP = 28;
 
 /**
- * The player's Health, Defence and Stamina as DOM text above the left of the
- * card row. Layout follows the Slots. Each number is a Count that eases to
+ * The Red team's Health, Defence and Stamina, as the player sees them, in DOM
+ * text above the left of the card row. Layout follows the Slots. Each number is a Count that eases to
  * the player value when it changes.
  */
 export default class Stats {
@@ -79,7 +79,7 @@ export default class Stats {
   }
 }
 
-function valueNode(root: HTMLElement, name: string): HTMLElement {
+export function valueNode(root: HTMLElement, name: string): HTMLElement {
   const node = root.querySelector<HTMLElement>(`[data-stat="${name}"] .stat__value`);
 
   if (!node) {
@@ -89,14 +89,14 @@ function valueNode(root: HTMLElement, name: string): HTMLElement {
   return node;
 }
 
-function readNumber(node: HTMLElement): number {
+export function readNumber(node: HTMLElement): number {
   return Number(node.textContent) || 0;
 }
 
 /**
- * Two digits, so 0 through 9 occupy the same width as 10 through 22.
+ * Two digits, so 0 through 9 occupy the same width as 10 through 28.
  */
-function writeNumber(node: HTMLElement, value: number): void {
+export function writeNumber(node: HTMLElement, value: number): void {
   const next = String(value).padStart(2, "0");
 
   if (node.textContent !== next) {

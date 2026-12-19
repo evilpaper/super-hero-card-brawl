@@ -148,8 +148,8 @@ body.is-covered .hud {
 }
 
 /**
- * Readout above the left of the card row.
- * JavaScript only sets where it sits. Type size lives here.
+ * Readouts above the card row: the Red team on the left, the Black team on
+ * the right. JavaScript only sets where each sits. Type size lives here.
  */
 .stats {
   position: absolute;
@@ -175,6 +175,29 @@ body.is-covered .hud {
   display: flex;
   gap: 0.5rem;
   align-items: baseline;
+}
+
+/**
+ * On narrow screens the Red team's three stats would run into the Black
+ * team's Health, so they stack. The block is pinned by its bottom edge and
+ * grows upward, away from the cards. Values line up on the right.
+ */
+@media (max-width: 640px) {
+  .stats--red-team {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .stats--red-team .stat {
+    justify-content: space-between;
+  }
+}
+
+/**
+ * The Black team mirrors the Red team, so each label sits at its outer edge.
+ */
+.stats--black-team .stat {
+  flex-direction: row-reverse;
 }
 
 .stat__label {

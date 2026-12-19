@@ -111,6 +111,51 @@ test("A card that is already played has no effect when played again", () => {
   expect(game.player.getHealth()).toBe(healthAfterFirstPlay);
 });
 
+test("The Black team starts a Brawl with 28 Health, one per Opponent", () => {
+  const game = new Game();
+  game.start();
+
+  expect(game.getBlackTeamHealth()).toBe(28);
+});
+
+test("Black team Health drops by one for each Opponent played, whatever its value", () => {
+  const game = new Game();
+  game.start();
+  const boss = makeCard("♣︎", "Joker", 21);
+  const red = makeCard("♥︎", "9", 9);
+  const opponents = game.deck.getCards().filter((card) => card.isOpponent());
+  emptyDeckOf(game);
+  game.deck.returnCard(opponents.slice(0, 3));
+  game.wave.cards = [boss, red];
+
+  expect(game.getBlackTeamHealth()).toBe(4);
+
+  game.playCard(red);
+  expect(game.getBlackTeamHealth()).toBe(4);
+
+  game.playCard(boss);
+  expect(game.getBlackTeamHealth()).toBe(3);
+});
+
+test("Slipping past leaves Black team Health unchanged", () => {
+  const game = new Game();
+  game.start();
+  const before = game.getBlackTeamHealth();
+
+  game.slipPast();
+
+  expect(game.getBlackTeamHealth()).toBe(before);
+});
+
+/**
+ * Pull every card out of the deck so a test can put back only what it needs.
+ */
+function emptyDeckOf(game: Game) {
+  while (game.deck.getCardCount() > 0) {
+    game.deck.drawCard(Math.min(4, game.deck.getCardCount()));
+  }
+}
+
 test("A wave with no opponents can be slipped past even if the previous wave was slipped past", () => {
   const game = new Game();
   game.slipPast();

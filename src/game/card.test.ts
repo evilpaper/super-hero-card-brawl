@@ -15,6 +15,13 @@ test("Card get initialised with correct properties", () => {
   });
 });
 
+test("Spades, Clubs and Jokers are Opponents; Hearts and Tiles are not", () => {
+  expect(new Card("♠︎", "2", 2, "2 of ♠︎").isOpponent()).toBe(true);
+  expect(new Card("♣︎", "Joker", 21, "Joker A").isOpponent()).toBe(true);
+  expect(new Card("♥︎", "2", 2, "2 of ♥︎").isOpponent()).toBe(false);
+  expect(new Card("♦︎", "2", 2, "2 of ♦︎").isOpponent()).toBe(false);
+});
+
 test("Card get played", () => {
   card.play();
   expect(card.getPlayed()).toEqual(true);

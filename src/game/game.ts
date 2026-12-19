@@ -66,16 +66,24 @@ export default class Game {
       return true;
     }
 
-    const hasUnplayedOpponent = this.wave.cards.some((waveCard) => {
-      if (waveCard.getPlayed()) {
-        return false;
-      }
-
-      const suit = waveCard.getSuit();
-      return suit === "♠︎" || suit === "♣︎";
-    });
+    const hasUnplayedOpponent = this.wave.cards.some(
+      (waveCard) => !waveCard.getPlayed() && waveCard.isOpponent(),
+    );
 
     return !hasUnplayedOpponent;
+  }
+
+  /**
+   * Opponents not yet knocked out, in the Wave or still in the Deck.
+   * Slipping past shuffles Opponents back unplayed, so it leaves this alone.
+   */
+  getBlackTeamHealth(): number {
+    const inWave = this.wave.cards.filter(
+      (card) => !card.getPlayed() && card.isOpponent(),
+    ).length;
+    const inDeck = this.deck.getCards().filter((card) => card.isOpponent()).length;
+
+    return inWave + inDeck;
   }
 
   handleCardEffect(card: Card) {
