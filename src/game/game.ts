@@ -3,6 +3,12 @@ import Wave from "./wave";
 import Player from "./player";
 import Card from "./card";
 
+/**
+ * The Black team's Health at the start of a Brawl: one per Opponent in the
+ * Deck.
+ */
+export const BLACK_TEAM_FULL_HEALTH = 28;
+
 export default class Game {
   deck: Deck;
   wave: Wave;

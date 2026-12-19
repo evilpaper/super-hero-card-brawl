@@ -1,50 +1,22 @@
 import Player from "../game/player";
 import Count from "./count";
-import { frame } from "./frame";
 
 /**
- * Gap between the card tops and the bottom of the stats, in CSS pixels at
- * full card scale.
- */
-export const STAT_GAP = 28;
-
-/**
- * The Red team's Health, Defence and Stamina, as the player sees them, in DOM
- * text above the left of the card row. Layout follows the Slots. Each number is a Count that eases to
- * the player value when it changes.
+ * The Red team's Defence and Stamina, as the player sees them, in DOM text
+ * under the Red team's Health bar. Each number is a Count that eases to the
+ * player value when it changes.
  */
 export default class Stats {
-  private root: HTMLElement;
-  private healthNode: HTMLElement;
   private defenceNode: HTMLElement;
   private staminaNode: HTMLElement;
-  private health: Count;
   private defence: Count;
   private stamina: Count;
 
   constructor(root: HTMLElement) {
-    this.root = root;
-    this.healthNode = valueNode(root, "health");
     this.defenceNode = valueNode(root, "defence");
     this.staminaNode = valueNode(root, "stamina");
-    this.health = new Count(readNumber(this.healthNode));
     this.defence = new Count(readNumber(this.defenceNode));
     this.stamina = new Count(readNumber(this.staminaNode));
-  }
-
-  /**
-   * Pins the stats to the top-left of the card frame.
-   */
-  layout(width: number, height: number): void {
-    if (width <= 0 || height <= 0) {
-      return;
-    }
-
-    const box = frame(width, height);
-    const style = this.root.style;
-
-    style.left = `${box.left}px`;
-    style.bottom = `${height - box.top + STAT_GAP * box.scale}px`;
   }
 
   /**
@@ -52,7 +24,6 @@ export default class Stats {
    * catch up in update().
    */
   sync(player: Player): void {
-    this.health.setTarget(player.getHealth());
     this.defence.setTarget(player.getDefence());
     this.stamina.setTarget(player.getStamina());
   }
@@ -61,25 +32,15 @@ export default class Stats {
    * Advances the counts and writes whole numbers into the DOM.
    */
   update(dt: number): void {
-    this.health.update(dt);
     this.defence.update(dt);
     this.stamina.update(dt);
 
-    writeNumber(this.healthNode, this.health.getDisplay());
     writeNumber(this.defenceNode, this.defence.getDisplay());
     writeNumber(this.staminaNode, this.stamina.getDisplay());
   }
-
-  show(): void {
-    this.root.hidden = false;
-  }
-
-  hide(): void {
-    this.root.hidden = true;
-  }
 }
 
-export function valueNode(root: HTMLElement, name: string): HTMLElement {
+function valueNode(root: HTMLElement, name: string): HTMLElement {
   const node = root.querySelector<HTMLElement>(`[data-stat="${name}"] .stat__value`);
 
   if (!node) {
@@ -89,14 +50,14 @@ export function valueNode(root: HTMLElement, name: string): HTMLElement {
   return node;
 }
 
-export function readNumber(node: HTMLElement): number {
+function readNumber(node: HTMLElement): number {
   return Number(node.textContent) || 0;
 }
 
 /**
- * Two digits, so 0 through 9 occupy the same width as 10 through 28.
+ * Two digits, so 0 through 9 occupy the same width as 10 through 22.
  */
-export function writeNumber(node: HTMLElement, value: number): void {
+function writeNumber(node: HTMLElement, value: number): void {
   const next = String(value).padStart(2, "0");
 
   if (node.textContent !== next) {

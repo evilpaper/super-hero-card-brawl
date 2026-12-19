@@ -41,46 +41,37 @@
   <body class="is-covered">
     <canvas class="canvas"></canvas>
     <div class="hud">
-      <ul
-        class="stats stats--red-team"
-        hidden
-        role="status"
-        aria-live="polite"
-        aria-label="Red team"
-      >
-        <li class="stat" data-stat="health">
-          <span class="stat__label">
-            health
-          </span>
-          <strong class="stat__value">21</strong>
-        </li>
-        <li class="stat" data-stat="defence">
-          <span class="stat__label">
-            <span>defence</span>  
-          </span>
-          <strong class="stat__value">00</strong>
-        </li>
-        <li class="stat" data-stat="stamina">
-          <span class="stat__label">
-            <span>stamina</span> 
-          </span>
-          <strong class="stat__value">00</strong>
-        </li>
-      </ul>
-      <ul
-        class="stats stats--black-team"
-        hidden
-        role="status"
-        aria-live="polite"
-        aria-label="Black team"
-      >
-        <li class="stat" data-stat="health">
-          <span class="stat__label">
-            health
-          </span>
-          <strong class="stat__value">28</strong>
-        </li>
-      </ul>
+      <div class="hud__status" hidden>
+        <div
+          class="health-bar health-bar--red-team"
+          role="meter"
+          aria-label="Red team health"
+        >
+          <div class="health-bar__fill"></div>
+        </div>
+        <div
+          class="health-bar health-bar--black-team"
+          role="meter"
+          aria-label="Black team health"
+        >
+          <div class="health-bar__fill"></div>
+        </div>
+        <ul
+          class="stats"
+          role="status"
+          aria-live="polite"
+          aria-label="Red team"
+        >
+          <li class="stat" data-stat="defence">
+            <span class="stat__label">defence</span>
+            <strong class="stat__value">00</strong>
+          </li>
+          <li class="stat" data-stat="stamina">
+            <span class="stat__label">stamina</span>
+            <strong class="stat__value">00</strong>
+          </li>
+        </ul>
+      </div>
       <button class="pill slip-past" type="button" hidden>slip past</button>
       <button class="pill restart" type="button" hidden>restart</button>
     </div>
