@@ -174,7 +174,7 @@ body.is-covered .hud {
  */
 .health-bar {
   display: flex;
-  height: 8px;
+  height: 6px;
   border-radius: 0 0 4px 4px;
   overflow: hidden;
   background: var(--card-stock-faint);

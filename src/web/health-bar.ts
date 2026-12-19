@@ -4,7 +4,7 @@ import Spring from "./spring";
  * How the fill chases new Health. Loose enough to overshoot and settle back,
  * so a hit lands with a wobble.
  */
-const FILL_STIFFNESS = 240;
+const FILL_STIFFNESS = 200;
 const FILL_DAMPING = 18;
 
 /**
