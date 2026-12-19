@@ -1,11 +1,11 @@
 # Super Hero Card Brawl
 
-A single-player, Donsol-style card game where the deck is a brawl between red and black: the player plays red, the opponent plays black. The player-facing rules, written in this vocabulary, are in [docs/how-to-play.md](./docs/how-to-play.md).
+A single-player, Donsol-style card game wrapped as a 2D team fighter in the spirit of Darkstalkers and Marvel vs. Capcom. The Deck is a Brawl between two teams: the Red team, which the player controls, and the Black team. The Donsol rules are unchanged; the wrapping only names them. The player-facing rules, written in this vocabulary, are in [docs/how-to-play.md](./docs/how-to-play.md).
 
 ## Structure of play
 
 **Brawl**:
-One game, from the first Wave until the player is knocked out or wins.
+One game, from the first Wave until one team is knocked out.
 _Avoid_: Run, match, round
 
 **Deck**:
@@ -24,7 +24,7 @@ Using a card in the Wave. A played card engages, turns face-down, and stays in i
 _Avoid_: Fold, use, discard
 
 **Engage**:
-What a card does when played: an Opponent attacks, an Offensive brawler takes up the player's defence, a Defensive brawler restores Health.
+What a card does when played: an Opponent attacks, an Offensive brawler takes up the Red team's Defence, a Defensive brawler restores the Red team's Health.
 _Avoid_: Activate, trigger, resolve
 
 **Slip past**:
@@ -32,14 +32,26 @@ Leaving a Wave before all its cards are played; the unplayed cards are shuffled 
 _Avoid_: Escape, move past, move on, evade, skip
 
 **Knocked out**:
-The player's Health reaching zero, which loses the Brawl. Playing an Opponent is also called knocking it out.
+A team whose Health reaches zero. The Red team being knocked out loses the Brawl; the Black team being knocked out is Victory. Single cards are knocked out too: an Opponent when it is played, an Offensive brawler when an Opponent overpowers its Stamina.
 _Avoid_: Dead, game over, defeated
 
 **Victory**:
-The end of a Brawl the moment the last Opponent is played, whatever red cards remain.
+The end of a Brawl the moment the Black team is knocked out, whatever Brawlers remain. If the last Opponent's attack also knocks out the Red team, the Brawl is lost, not won.
 _Avoid_: Clear, win screen
 
-## Suits and roles
+## Teams and roles
+
+**Player**:
+The person playing a Brawl. The player plays the Red team and makes every choice for it, but is not one of its cards.
+_Avoid_: User, hero
+
+**Red team**:
+The side the player plays: every red card in the Deck. Its members are Brawlers.
+_Avoid_: Heroes, us
+
+**Black team**:
+The side the Red team brawls against: every black card in the Deck. Its members are Opponents, led by the Bosses.
+_Avoid_: The opponent, enemy team, CPU
 
 **Tile**:
 The ♦ suit.
@@ -50,14 +62,14 @@ One of the two extra cards in the Deck beyond the four suits. Every Joker is a B
 _Avoid_: Donsol
 
 **Opponent**:
-A black card — a Spade, Club or Joker — that attacks for its value when played.
+A member of the Black team — a Spade, Club or Joker — that attacks for its value when played.
 _Avoid_: Monster, enemy, opponent brawler
 
 **Boss**:
 A Joker in its role as the strongest Opponent, worth 21.
 
 **Brawler**:
-A red card, fighting on the player's side: an Offensive or a Defensive brawler.
+A member of the Red team: an Offensive or a Defensive brawler.
 _Avoid_: Ally, helper
 
 **Offensive brawler**:
@@ -65,19 +77,19 @@ A Tile. Playing it sets Defence to its value and refreshes Stamina.
 _Avoid_: Shield
 
 **Defensive brawler**:
-A Heart. Playing it restores Health by its value; consecutive Defensive brawlers after the first do nothing.
+A Heart. Playing it restores the Red team's Health by its value; consecutive Defensive brawlers after the first do nothing.
 _Avoid_: Potion, healer
 
-## Player state
+## Team state
 
 **Health**:
-How much damage the player can still take, capped at 21. At zero the player is knocked out.
+How much a team can still take before it is knocked out. The Red team's Health is the damage it can still absorb, starting at and capped at 21. The Black team's Health is only a count of its Opponents not yet knocked out, starting at 28 and dropping by one for each Opponent played, whatever that Opponent's value.
 _Avoid_: HP, life
 
 **Defence**:
-The amount of an Opponent's attack the current Offensive brawler absorbs.
+The amount of an Opponent's attack the Red team's current Offensive brawler absorbs.
 _Avoid_: Armor, shield value
 
 **Stamina**:
-How strong an Opponent the current Offensive brawler can still withstand. Each hit lowers it to that Opponent's value; an Opponent at or above it knocks the brawler out and leaves the player unguarded.
+How strong an Opponent the Red team's current Offensive brawler can still withstand. Each hit lowers it to that Opponent's value; an Opponent at or above it knocks the brawler out and leaves the Red team unguarded.
 _Avoid_: Durability
