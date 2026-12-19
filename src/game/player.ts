@@ -1,5 +1,6 @@
 /**
- * Represents a player in the game.
+ * The player, who plays the Red team. Holds the Red team's Health, Defence
+ * and Stamina, and whether the player may slip past or heal right now.
  */
 export default class Player {
   private health: number;
@@ -9,7 +10,7 @@ export default class Player {
   private canHeal: boolean;
 
   /**
-   * Creates a new player with default health, defence, and stamina.
+   * Starts the Red team at full Health, with no Offensive brawler engaged.
    */
   constructor() {
     this.health = 21;
@@ -20,7 +21,7 @@ export default class Player {
   }
 
   /**
-   * Gets the player's health.
+   * Gets the Red team's Health.
    * @returns {number} The current health of the player.
    */
   getHealth(): number {
@@ -28,7 +29,7 @@ export default class Player {
   }
 
   /**
-   * Sets the player's health with validation.
+   * Sets the Red team's Health with validation.
    * @param {number} value - The new health value.
    */
   setHealth(value: number): void {
@@ -48,7 +49,7 @@ export default class Player {
   }
 
   /**
-   * Gets the player's defence.
+   * Gets the Red team's Defence.
    * @returns {number} The current defence of the player.
    */
   getDefence(): number {
@@ -56,7 +57,7 @@ export default class Player {
   }
 
   /**
-   * Sets the player's defence.
+   * Sets the Red team's Defence.
    * @param {number} value - The new defence value.
    */
   setDefence(value: number): void {
@@ -64,7 +65,7 @@ export default class Player {
   }
 
   /**
-   * Gets the player's stamina.
+   * Gets the Red team's Stamina.
    * @returns {number} The current stamina of the player.
    */
   getStamina(): number {
@@ -72,7 +73,7 @@ export default class Player {
   }
 
   /**
-   * Sets the player's stamina.
+   * Sets the Red team's Stamina.
    * @param {number} value - The new stamina value.
    */
   setStamina(value: number): void {
@@ -96,26 +97,24 @@ export default class Player {
   }
 
   /**
-   * Plays a defensive brawler, increasing health.
-   * @param {number} potionStrength - The strength of the defensive brawler.
+   * Plays a Defensive brawler, restoring the Red team's Health.
+   * @param {number} brawlerValue - The value of the Defensive brawler.
    */
-  playDefensiveBrawler(potionStrength: number): void {
+  playDefensiveBrawler(brawlerValue: number): void {
     if (this.canHeal) {
-      this.setHealth(this.getHealth() + potionStrength);
+      this.setHealth(this.getHealth() + brawlerValue);
       this.setCanHeal(false);
     }
   }
 
   /**
-   * Plays an offensive brawler, increasing defence and stamina.
-   * This method sets the player's defence to the given strength and resets stamina to a fixed value.
-   * If the player was unable to heal, it resets the healing ability.
+   * Plays an Offensive brawler: Defence becomes its value and Stamina is
+   * refreshed. A Defensive brawler can restore Health again afterwards.
    *
-   * @param {number} defenderStrength - The strength of the offensive brawler, which sets the player's defence.
-   * @returns {void} This method does not return a value.
+   * @param {number} brawlerValue - The value of the Offensive brawler, which becomes the Red team's Defence.
    */
-  playOffensiveBrawler(defenderStrength: number): void {
-    this.setDefence(defenderStrength);
+  playOffensiveBrawler(brawlerValue: number): void {
+    this.setDefence(brawlerValue);
     this.setStamina(22);
 
     /**
@@ -126,7 +125,12 @@ export default class Player {
     }
   }
 
-  brawl(opponentValue: number): void {
+  /**
+   * The Red team takes an Opponent's attack. An Opponent at or above Stamina
+   * knocks out the Offensive brawler and hits Health in full; otherwise
+   * Defence absorbs part of it and Stamina drops to the Opponent's value.
+   */
+  takeAttack(opponentValue: number): void {
     if (opponentValue >= this.getStamina()) {
       this.setStamina(0);
       this.setDefence(0);

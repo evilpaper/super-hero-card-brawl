@@ -1,7 +1,7 @@
 import { test, expect, describe } from "vitest";
 import Player from "./player";
 
-test("Player should initialize with health, defence and stamina with default values", () => {
+test("The Red team starts with full Health and no Defence or Stamina", () => {
   const player = new Player();
 
   expect(player.getHealth()).toBe(21);
@@ -9,7 +9,7 @@ test("Player should initialize with health, defence and stamina with default val
   expect(player.getStamina()).toBe(0);
 });
 
-test("Select a healer (♥︎) adds health points up to a maximum of 21 health points", () => {
+test("A Defensive brawler (♥︎) restores Health up to a cap of 21", () => {
   const player = new Player();
 
   /**
@@ -28,7 +28,7 @@ test("Select a healer (♥︎) adds health points up to a maximum of 21 health p
   expect(player.getHealth()).toBe(21);
 
   /**
-   * Test drinking a potion when health is already at maximum
+   * Play a Defensive brawler when Health is already full
    */
   player.playDefensiveBrawler(3);
 
@@ -38,7 +38,7 @@ test("Select a healer (♥︎) adds health points up to a maximum of 21 health p
   expect(player.getHealth()).toBe(21);
 });
 
-test("Select another healer (♥︎) right after a healer (♥︎) will have no effect", () => {
+test("A Defensive brawler (♥︎) right after another has no effect", () => {
   const player = new Player();
 
   /**
@@ -47,22 +47,22 @@ test("Select another healer (♥︎) right after a healer (♥︎) will have no 
   player.setHealth(10);
 
   /**
-   * Simulate drinking a potion with a value of 5
+   * Play a Defensive brawler worth 5
    */
   player.playDefensiveBrawler(5);
 
   /**
-   * Simulate drinking another potion right after the first one, this time with a value of 4
+   * Play another Defensive brawler right after the first, worth 4
    */
   player.playDefensiveBrawler(4);
 
   /**
-   * Check that the second potion didn't have any effect
+   * Check that the second Defensive brawler had no effect
    */
   expect(player.getHealth()).toBe(15);
 });
 
-test("Select a third healer (♥︎) in a row after two healers (♥︎) should also have no effect", () => {
+test("A third Defensive brawler (♥︎) in a row also has no effect", () => {
   const player = new Player();
 
   player.setHealth(10);
@@ -73,7 +73,7 @@ test("Select a third healer (♥︎) in a row after two healers (♥︎) should 
   expect(player.getHealth()).toBe(15);
 });
 
-test("Selecting a healer (♥︎) after a defender (♦︎) should heal again", () => {
+test("A Defensive brawler (♥︎) after an Offensive brawler (♦︎) restores Health again", () => {
   const player = new Player();
 
   player.setHealth(8);
@@ -87,7 +87,7 @@ test("Selecting a healer (♥︎) after a defender (♦︎) should heal again", 
   expect(player.getHealth()).toBe(15);
 });
 
-test("Selecting a healer (♥︎) after an opponent brawl should heal again", () => {
+test("A Defensive brawler (♥︎) after an Opponent's attack restores Health again", () => {
   const player = new Player();
 
   player.setHealth(10);
@@ -95,13 +95,13 @@ test("Selecting a healer (♥︎) after an opponent brawl should heal again", ()
   player.playDefensiveBrawler(3);
   expect(player.getHealth()).toBe(14);
 
-  player.brawl(1);
+  player.takeAttack(1);
   player.playDefensiveBrawler(3);
 
   expect(player.getHealth()).toBe(16);
 });
 
-test("Select a defender (♦︎) set defence according to the card value", () => {
+test("An Offensive brawler (♦︎) sets Defence to its value", () => {
   const player = new Player();
 
   player.playOffensiveBrawler(9);
@@ -109,7 +109,7 @@ test("Select a defender (♦︎) set defence according to the card value", () =>
   expect(player.getDefence()).toBe(9);
 });
 
-test("Select a defender (♦︎) set stamina to 22", () => {
+test("An Offensive brawler (♦︎) refreshes Stamina to 22", () => {
   const player = new Player();
 
   player.playOffensiveBrawler(9);
@@ -117,12 +117,12 @@ test("Select a defender (♦︎) set stamina to 22", () => {
   expect(player.getStamina()).toBe(22);
 });
 
-describe("Brawl mechanics", () => {
+describe("Taking an Opponent's attack", () => {
   test("if opponent's value is lower than stamina, reduce stamina same value as opponent", () => {
     const player = new Player();
 
     player.playOffensiveBrawler(10);
-    player.brawl(5);
+    player.takeAttack(5);
 
     expect(player.getStamina()).toBe(5);
   });
@@ -137,8 +137,8 @@ describe("Brawl mechanics", () => {
     /**
      * Sets stamina to 5
      */
-    player.brawl(5);
-    player.brawl(10);
+    player.takeAttack(5);
+    player.takeAttack(10);
 
     expect(player.getStamina()).toBe(0);
     expect(player.getDefence()).toBe(0);
@@ -151,8 +151,8 @@ describe("Brawl mechanics", () => {
     /**
      * Sets stamina to 4
      */
-    player.brawl(4);
-    player.brawl(4);
+    player.takeAttack(4);
+    player.takeAttack(4);
 
     expect(player.getStamina()).toBe(0);
     expect(player.getDefence()).toBe(0);
@@ -163,7 +163,7 @@ describe("Brawl mechanics", () => {
     const player = new Player();
 
     player.playOffensiveBrawler(5);
-    player.brawl(6);
+    player.takeAttack(6);
 
     expect(player.getHealth()).toBe(20);
   });

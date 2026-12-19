@@ -172,12 +172,8 @@ function emptyDeck(deck: Deck) {
   }
 }
 
-/**
- * Spades, Clubs, and Jokers, matched the same way the deck builds them.
- */
 function isOpponent(card: Card): boolean {
-  const suit = card.getSuit();
-  return suit === "♠︎" || suit === "♣︎";
+  return card.isOpponent();
 }
 
 test("a dealt brawl is not victory while opponents remain in the deck", () => {

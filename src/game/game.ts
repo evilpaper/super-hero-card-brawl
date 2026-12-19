@@ -99,10 +99,10 @@ export default class Game {
         this.player.playOffensiveBrawler(card.getValue());
         break;
       case "♠︎":
-        this.player.brawl(card.getValue());
+        this.player.takeAttack(card.getValue());
         break;
       case "♣︎":
-        this.player.brawl(card.getValue());
+        this.player.takeAttack(card.getValue());
         break;
     }
   }

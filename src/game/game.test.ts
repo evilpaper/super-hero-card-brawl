@@ -82,7 +82,7 @@ test("After slipping past the previous wave, slipping past stays unavailable whi
   expect(game.player.getCanSlipPast()).toBe(false);
 });
 
-test("After slipping past the previous wave, slipping past opens once every opponent is played, even if potions or shields remain", () => {
+test("After slipping past the previous wave, slipping past opens once every opponent is played, even if Brawlers remain", () => {
   const game = new Game();
   game.slipPast();
   const jokerOpponent = makeCard("♣︎", "Joker", 21);

@@ -1,6 +1,6 @@
 # Super Hero Card Brawl
 
-A Donsol-style card game. Fully responsive and playable on any device with a browser. At least almost.
+A Donsol-style card game wrapped as a 2D team fighter, in the spirit of Darkstalkers and Marvel vs. Capcom: you play the red team against the black team. Fully responsive and playable on any device with a browser. At least almost.
 
 Made for fun!  
 [Play it here](https://evilpaper.com/superherocardbrawl/)
