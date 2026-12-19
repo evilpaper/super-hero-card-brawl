@@ -1,11 +1,10 @@
 # Super Hero Card Brawl
 
-A Donsol-style card game wrapped as a 2D team fighter, in the spirit of Darkstalkers and Marvel vs. Capcom: you play the red team against the black team. Fully responsive and playable on any device with a browser. At least almost.
+A Donsol card game wrapped as a 2D team fighter. You lead the red team against the black team, one wave of four cards at a time. Knock out every black card before they knock you out. The full rules are in [how to play](./docs/how-to-play.md).
 
-Made for fun!  
-[Play it here](https://evilpaper.com/superherocardbrawl/)
+[`> PRESS START_`](https://evilpaper.com/superherocardbrawl/)
 
-Originally created by John Eternal, or so it seems. [Read the story here](https://boingboing.net/2015/04/16/the-clone-that-wasnt.html). Picked up from Hundred Rabbits awesome version(s). [Donsol](https://100r.co/site/donsol.html)
+Donsol was originally created by John Eternal, or so it seems. [Read the story here](https://boingboing.net/2015/04/16/the-clone-that-wasnt.html). This version picks it up from [Hundred Rabbits' Donsol](https://100r.co/site/donsol.html).
 
 ## Built with
 
