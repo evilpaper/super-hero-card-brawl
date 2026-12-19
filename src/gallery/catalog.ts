@@ -31,7 +31,7 @@ export const SUIT_NAME: Record<Suit, string> = {
   "♠︎": "Spades",
   "♥︎": "Hearts",
   "♣︎": "Clubs",
-  "♦︎": "Diamonds",
+  "♦︎": "Tiles",
 };
 
 /**

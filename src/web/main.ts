@@ -5,6 +5,7 @@ import Card from "./card";
 import Dealer from "./dealer";
 import Input from "./input";
 import Stats from "./stats";
+import BlackTeamHealth from "./black-team-health";
 import Script from "./script";
 import Slots from "./slots";
 import Title from "./title";
@@ -110,10 +111,14 @@ const script = new Script();
 const title = new Title();
 
 /**
- * DOM chrome over the canvas: stats above the cards, Slip past under the
+ * DOM chrome over the canvas: the Red team's stats above the left of the
+ * cards and the Black team's Health above the right, Slip past under the
  * left of the row, Restart under the right once the Brawl ends.
  */
-const stats = new Stats(document.querySelector(".stats")!);
+const stats = new Stats(document.querySelector(".stats--red-team")!);
+const blackTeamHealth = new BlackTeamHealth(
+  document.querySelector(".stats--black-team")!,
+);
 const restart = document.querySelector<HTMLButtonElement>(".restart")!;
 const knockedOut = new KnockedOut(restart);
 const victory = new Victory(restart);
@@ -126,6 +131,7 @@ window.addEventListener("resize", () => {
   slots.layout(width, height);
   title.layout(width, height);
   stats.layout(width, height);
+  blackTeamHealth.layout(width, height);
   knockedOut.layout(width, height);
   victory.layout(width, height);
   slipPast.layout(width, height);
@@ -135,6 +141,7 @@ resizeCanvas();
 slots.layout(width, height);
 title.layout(width, height);
 stats.layout(width, height);
+blackTeamHealth.layout(width, height);
 knockedOut.layout(width, height);
 victory.layout(width, height);
 slipPast.layout(width, height);
@@ -194,6 +201,7 @@ input.listen(canvas);
 title.listen(canvas, () => {
   input.unlock();
   stats.show();
+  blackTeamHealth.show();
   slipPast.show();
 });
 
@@ -225,6 +233,8 @@ function update(dt: number) {
   scene.update(dt);
   stats.sync(game.player);
   stats.update(dt);
+  blackTeamHealth.sync(game);
+  blackTeamHealth.update(dt);
   slipPast.sync(game.player.getCanSlipPast() && !input.isLocked());
   syncCover();
 }

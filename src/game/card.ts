@@ -37,6 +37,14 @@ export default class Card {
     return this.name;
   }
 
+  /**
+   * A member of the Black team: a Spade, Club or Joker. Jokers are dealt as
+   * those suits.
+   */
+  isOpponent(): boolean {
+    return this.suit === "♠︎" || this.suit === "♣︎";
+  }
+
   getPlayed(): boolean {
     return this.played;
   }

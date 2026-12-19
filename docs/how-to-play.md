@@ -4,7 +4,9 @@
 
 Super Hero Card Brawl is a single-player, Donsol-style card game. It is played with a standard deck of 54 cards, 2 jokers included.
 
-The deck is a brawl between red and black. You play red. Your opponent plays black. You win if you can play all black cards. The brawl plays out in waves. Each wave contains four cards. You complete a wave by playing all four cards. After that you get a new wave of four cards until you either get knocked out or knock out (play) all the opponent's cards.
+The deck is a brawl between two teams. You lead the red team: every red card is a brawler on your side. Against you stands the black team: every black card is an opponent. Each team has its own health. Yours is how much damage you can still take, starting at 21. The black team's is how many of its 28 opponents are still standing. You win when you knock out the whole black team by playing every black card.
+
+The brawl plays out in waves. Each wave contains four cards. You complete a wave by playing all four cards. After that you get a new wave of four cards, until either your health or the black team's health reaches zero. If the last opponent knocks you out as it goes down, you lose.
 
 ## Spades and Clubs are opponents
 
@@ -12,7 +14,7 @@ The spades and clubs are opponents. When you play them, you engage. They will de
 
 ## Jokers are bosses
 
-The jokers are bosses -- extremely powerful opponents that lead the opponent's team. In fact, they are so strong that meeting them without a brawler on your side is sure to get you knocked out once and for all! Be extremely cautious when you meet them.
+The jokers are bosses -- extremely powerful opponents that lead the black team. In fact, they are so strong that meeting them without a brawler on your side is sure to get you knocked out once and for all! Be extremely cautious when you meet them.
 
 ## Tiles are your offensive brawlers
 

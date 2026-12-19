@@ -56,7 +56,7 @@ test("Stats sits above the left of the card frame", () => {
   );
 });
 
-test("Stats counts to the player's numbers", () => {
+test("Stats counts to the Red team's numbers", () => {
   const { root, values } = statsRoot();
   const stats = new Stats(root as unknown as HTMLElement);
   const player = new Player();

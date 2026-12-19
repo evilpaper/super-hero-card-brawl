@@ -41,7 +41,13 @@
   <body class="is-covered">
     <canvas class="canvas"></canvas>
     <div class="hud">
-      <ul class="stats" hidden role="status" aria-live="polite">
+      <ul
+        class="stats stats--red-team"
+        hidden
+        role="status"
+        aria-live="polite"
+        aria-label="Red team"
+      >
         <li class="stat" data-stat="health">
           <span class="stat__label">
             health
@@ -59,6 +65,20 @@
             <span>stamina</span> 
           </span>
           <strong class="stat__value">00</strong>
+        </li>
+      </ul>
+      <ul
+        class="stats stats--black-team"
+        hidden
+        role="status"
+        aria-live="polite"
+        aria-label="Black team"
+      >
+        <li class="stat" data-stat="health">
+          <span class="stat__label">
+            health
+          </span>
+          <strong class="stat__value">28</strong>
         </li>
       </ul>
       <button class="pill slip-past" type="button" hidden>slip past</button>
