@@ -96,6 +96,8 @@ a {
   --ink-muted: oklch(.69 .012 148);
   --link: oklch(1 0 0 / .86);
   --focus: oklch(1 0 0);
+  --card-stock: rgb(251 248 239);
+  --card-stock-faint: rgb(251 248 239 / .4);
 }
 
 /**
@@ -148,24 +150,63 @@ body.is-covered .hud {
 }
 
 /**
- * Readouts above the card row: the Red team on the left, the Black team on
- * the right. JavaScript only sets where each sits. Type size lives here.
+ * Readouts above the card row. JavaScript pins the block across the row and
+ * sets --card-width. The Health bars share the first line, the Red team on
+ * the left and the Black team on the right, each one card wide. The Red
+ * team's Defence and Stamina sit under its bar. The block is pinned by its
+ * bottom edge, so taller text pushes both bars up together.
  */
-.stats {
+.hud__status {
   position: absolute;
-  display: flex;
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  color: var(--ink);
-  font-size: 1rem;
-  line-height: 1.15;
-  list-style: none;
+  display: grid;
+  grid-template-columns: var(--card-width) 1fr var(--card-width);
+  row-gap: 1rem;
   user-select: none;
 }
 
-.stats[hidden] {
+.hud__status[hidden] {
   display: none;
+}
+
+/**
+ * Square on top, rounded underneath. The track clips the fill, which grows
+ * from the bar's outer edge and empties toward the middle of the row.
+ */
+.health-bar {
+  display: flex;
+  height: 6px;
+  border-radius: 0 0 4px 4px;
+  overflow: hidden;
+  background: var(--card-stock-faint);
+}
+
+.health-bar__fill {
+  width: 100%;
+  height: 100%;
+  background: var(--card-stock);
+}
+
+.health-bar--red-team {
+  grid-column: 1;
+}
+
+.health-bar--black-team {
+  grid-column: 3;
+  justify-content: flex-end;
+}
+
+/**
+ * The Red team's Defence and Stamina, under its Health bar. The row may run
+ * wider than the bar, toward the middle of the card row.
+ */
+.stats {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: flex;
+  gap: 1rem;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.15;
 }
 
 /**
@@ -178,26 +219,18 @@ body.is-covered .hud {
 }
 
 /**
- * On narrow screens the Red team's three stats would run into the Black
- * team's Health, so they stack. The block is pinned by its bottom edge and
- * grows upward, away from the cards. Values line up on the right.
+ * On narrow screens a single row is wider than the card row allows, so the
+ * stats stack. Values line up on the right.
  */
 @media (max-width: 640px) {
-  .stats--red-team {
+  .stats {
     flex-direction: column;
     gap: 0.25rem;
   }
 
-  .stats--red-team .stat {
+  .stat {
     justify-content: space-between;
   }
-}
-
-/**
- * The Black team mirrors the Red team, so each label sits at its outer edge.
- */
-.stats--black-team .stat {
-  flex-direction: row-reverse;
 }
 
 .stat__label {

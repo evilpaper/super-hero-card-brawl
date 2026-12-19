@@ -1,6 +1,6 @@
 # Cards paint above the HUD
 
-The stats, Slip past, and Restart are DOM, so they stay text and the buttons stay clickable. The cards are pixels on a canvas. A canvas is one bitmap: nothing drawn inside it can rise above a DOM layer that covers that canvas. The stats have to stay readable, the buttons have to take clicks, and a dragged card has to cross the whole window in front of both. The title and the endings dim the whole table and have to cover the cards, while Health and Restart stay above that dim.
+The Health bars, the stats, Slip past, and Restart are DOM, so the bars and stats stay crisp and readable to screen readers and the buttons stay clickable. The cards are pixels on a canvas. A canvas is one bitmap: nothing drawn inside it can rise above a DOM layer that covers that canvas. The bars and stats have to stay readable, the buttons have to take clicks, and a dragged card has to cross the whole window in front of both. The title and the endings dim the whole table and have to cover the cards, while Health and Restart stay above that dim.
 
 Two full-window canvases share the window.
 

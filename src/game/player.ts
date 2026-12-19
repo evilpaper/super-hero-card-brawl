@@ -1,4 +1,10 @@
 /**
+ * The Red team's Health at the start of a Brawl, and the most it can be
+ * restored to.
+ */
+export const RED_TEAM_FULL_HEALTH = 21;
+
+/**
  * The player, who plays the Red team. Holds the Red team's Health, Defence
  * and Stamina, and whether the player may slip past or heal right now.
  */
@@ -13,7 +19,7 @@ export default class Player {
    * Starts the Red team at full Health, with no Offensive brawler engaged.
    */
   constructor() {
-    this.health = 21;
+    this.health = RED_TEAM_FULL_HEALTH;
     this.defence = 0;
     this.stamina = 0;
     this.canSlipPast = true;
@@ -38,11 +44,8 @@ export default class Player {
        * Ensure health doesn't go below 0.
        */
       this.health = 0;
-    } else if (value > 21) {
-      /**
-       * Cap health at 21.
-       */
-      this.health = 21;
+    } else if (value > RED_TEAM_FULL_HEALTH) {
+      this.health = RED_TEAM_FULL_HEALTH;
     } else {
       this.health = value;
     }

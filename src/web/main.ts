@@ -1,11 +1,13 @@
-import Game from "../game/game";
+import Game, { BLACK_TEAM_FULL_HEALTH } from "../game/game";
+import { RED_TEAM_FULL_HEALTH } from "../game/player";
 import Loop from "./loop";
 import Scene from "./scene";
 import Card from "./card";
 import Dealer from "./dealer";
 import Input from "./input";
+import Hud from "./hud";
+import HealthBar from "./health-bar";
 import Stats from "./stats";
-import BlackTeamHealth from "./black-team-health";
 import Script from "./script";
 import Slots from "./slots";
 import Title from "./title";
@@ -111,14 +113,20 @@ const script = new Script();
 const title = new Title();
 
 /**
- * DOM chrome over the canvas: the Red team's stats above the left of the
- * cards and the Black team's Health above the right, Slip past under the
+ * DOM chrome over the canvas: both teams' Health bars above the card row,
+ * with the Red team's Defence and Stamina under its bar, Slip past under the
  * left of the row, Restart under the right once the Brawl ends.
  */
-const stats = new Stats(document.querySelector(".stats--red-team")!);
-const blackTeamHealth = new BlackTeamHealth(
-  document.querySelector(".stats--black-team")!,
+const hud = new Hud(document.querySelector(".hud__status")!);
+const redTeamHealth = new HealthBar(
+  document.querySelector(".health-bar--red-team")!,
+  RED_TEAM_FULL_HEALTH,
 );
+const blackTeamHealth = new HealthBar(
+  document.querySelector(".health-bar--black-team")!,
+  BLACK_TEAM_FULL_HEALTH,
+);
+const stats = new Stats(document.querySelector(".stats")!);
 const restart = document.querySelector<HTMLButtonElement>(".restart")!;
 const knockedOut = new KnockedOut(restart);
 const victory = new Victory(restart);
@@ -130,8 +138,7 @@ window.addEventListener("resize", () => {
   resizeCanvas();
   slots.layout(width, height);
   title.layout(width, height);
-  stats.layout(width, height);
-  blackTeamHealth.layout(width, height);
+  hud.layout(width, height);
   knockedOut.layout(width, height);
   victory.layout(width, height);
   slipPast.layout(width, height);
@@ -140,8 +147,7 @@ window.addEventListener("resize", () => {
 resizeCanvas();
 slots.layout(width, height);
 title.layout(width, height);
-stats.layout(width, height);
-blackTeamHealth.layout(width, height);
+hud.layout(width, height);
 knockedOut.layout(width, height);
 victory.layout(width, height);
 slipPast.layout(width, height);
@@ -200,8 +206,7 @@ const input = new Input(
 input.listen(canvas);
 title.listen(canvas, () => {
   input.unlock();
-  stats.show();
-  blackTeamHealth.show();
+  hud.show();
   slipPast.show();
 });
 
@@ -231,10 +236,12 @@ slipPast.listen(() => {
 function update(dt: number) {
   script.update(dt);
   scene.update(dt);
+  redTeamHealth.sync(game.player.getHealth());
+  redTeamHealth.update(dt);
+  blackTeamHealth.sync(game.getBlackTeamHealth());
+  blackTeamHealth.update(dt);
   stats.sync(game.player);
   stats.update(dt);
-  blackTeamHealth.sync(game);
-  blackTeamHealth.update(dt);
   slipPast.sync(game.player.getCanSlipPast() && !input.isLocked());
   syncCover();
 }
@@ -252,7 +259,7 @@ function syncCover() {
 /**
  * The card canvas is cleared, not filled, so the page shows through around
  * the cards. The full-window canvas is cleared the same way and then paints
- * only the title or an ending. Stats and Restart live in the DOM.
+ * only the title or an ending. The HUD and Restart live in the DOM.
  */
 function draw() {
   ctx.clearRect(0, 0, width, height);

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import Game from "./game";
+import Game, { BLACK_TEAM_FULL_HEALTH } from "./game";
 import Deck from "./deck";
 import Wave from "./wave";
 import Card from "./card";
@@ -116,6 +116,7 @@ test("The Black team starts a Brawl with 28 Health, one per Opponent", () => {
   game.start();
 
   expect(game.getBlackTeamHealth()).toBe(28);
+  expect(BLACK_TEAM_FULL_HEALTH).toBe(game.getBlackTeamHealth());
 });
 
 test("Black team Health drops by one for each Opponent played, whatever its value", () => {
