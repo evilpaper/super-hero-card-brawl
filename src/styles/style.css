@@ -169,21 +169,28 @@ body.is-covered .hud {
 }
 
 /**
- * Square on top, rounded underneath. The track clips the fill, which grows
- * from the bar's outer edge and empties toward the middle of the row.
+ * Chrome shared by the Health and Stamina bars. The track clips the fill.
+ * JavaScript sets the fill's width and the bar's swell.
  */
-.health-bar {
+.bar {
   display: flex;
-  height: 6px;
-  border-radius: 0 0 4px 4px;
   overflow: hidden;
   background: var(--card-stock-faint);
 }
 
-.health-bar__fill {
+.bar__fill {
   width: 100%;
   height: 100%;
   background: var(--card-stock);
+}
+
+/**
+ * Square on top, rounded underneath. The fill grows from the bar's outer
+ * edge and empties toward the middle of the row.
+ */
+.health-bar {
+  height: 6px;
+  border-radius: 0 0 4px 4px;
 }
 
 .health-bar--red-team {
@@ -196,49 +203,61 @@ body.is-covered .hud {
 }
 
 /**
- * The Red team's Defence and Stamina, under its Health bar. The row may run
- * wider than the bar, toward the middle of the card row.
+ * The Red team's Defence and Stamina, one card wide under its Health bar:
+ * the Defence box, the Stamina bar taking whatever width is left, then the
+ * Stamina number and label.
  */
 .stats {
-  grid-column: 1 / -1;
-  justify-self: start;
+  grid-column: 1;
   display: flex;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
   color: var(--ink);
-  font-size: 1rem;
-  line-height: 1.15;
+  font-size: 0.75rem;
+  line-height: 1;
 }
 
-/**
- * Label and value sit in a row.
- */
 .stat {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.4rem;
   align-items: baseline;
+  margin: 0;
 }
 
 /**
- * On narrow screens a single row is wider than the card row allows, so the
- * stats stack. Values line up on the right.
+ * Defence sits in a solid card-coloured box. With no Defence it fades to an
+ * outline, sized the same so nothing shifts. JavaScript sets the pop.
  */
-@media (max-width: 640px) {
-  .stats {
-    flex-direction: column;
-    gap: 0.25rem;
-  }
+.defence {
+  padding: 0.3em 0.35em;
+  border-radius: 2px;
+  background: var(--card-stock);
+  color: var(--table);
+}
 
-  .stat {
-    justify-content: space-between;
-  }
+.defence.is-empty {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--card-stock-faint);
+  color: var(--ink-muted);
+}
+
+/**
+ * A slimmer cousin of the Health bar, rounded at both ends.
+ */
+.stamina-bar {
+  flex: 1;
+  min-width: 1.5rem;
+  height: 3px;
+  border-radius: 999px;
 }
 
 .stat__label {
   font-family: "Whyte Inktrap Regular", sans-serif;
   color: var(--ink-muted);
-  display: flex;
-  letter-spacing: 0.05em;
-
+  font-size: 0.85em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .stat__value {
@@ -246,8 +265,31 @@ body.is-covered .hud {
   font-family: "Whyte Inktrap Heavy", sans-serif;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  letter-spacing: 0.08em;
-  font-size: 1.2em;
+  letter-spacing: 0.04em;
+}
+
+/**
+ * On narrow screens a card is too slim for the label, so only screen readers
+ * get it.
+ */
+@media (max-width: 640px) {
+  .stat__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /**
