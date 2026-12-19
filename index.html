@@ -43,34 +43,37 @@
     <div class="hud">
       <div class="hud__status" hidden>
         <div
-          class="health-bar health-bar--red-team"
+          class="bar health-bar health-bar--red-team"
           role="meter"
           aria-label="Red team health"
         >
-          <div class="health-bar__fill"></div>
+          <div class="bar__fill"></div>
         </div>
         <div
-          class="health-bar health-bar--black-team"
+          class="bar health-bar health-bar--black-team"
           role="meter"
           aria-label="Black team health"
         >
-          <div class="health-bar__fill"></div>
+          <div class="bar__fill"></div>
         </div>
-        <ul
+        <div
           class="stats"
           role="status"
           aria-live="polite"
           aria-label="Red team"
         >
-          <li class="stat" data-stat="defence">
-            <span class="stat__label">defence</span>
+          <p class="stat defence" data-stat="defence">
+            <span class="visually-hidden">defence</span>
             <strong class="stat__value">00</strong>
-          </li>
-          <li class="stat" data-stat="stamina">
+          </p>
+          <div class="bar stamina-bar" aria-hidden="true">
+            <div class="bar__fill"></div>
+          </div>
+          <p class="stat" data-stat="stamina">
+            <strong class="stat__value">00</strong>
             <span class="stat__label">stamina</span>
-            <strong class="stat__value">00</strong>
-          </li>
-        </ul>
+          </p>
+        </div>
       </div>
       <button class="pill slip-past" type="button" hidden>slip past</button>
       <button class="pill restart" type="button" hidden>restart</button>

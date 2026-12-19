@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import HealthBar from "./health-bar";
+import Bar from "./bar";
 
 /**
  * A bar stand-in with the same shape as the markup in index.html.
@@ -14,16 +14,16 @@ function barRoot() {
       attributes[name] = value;
     },
     querySelector(selector: string) {
-      return selector === ".health-bar__fill" ? fill : null;
+      return selector === ".bar__fill" ? fill : null;
     },
   };
 
   return { root, fill, attributes };
 }
 
-function build(full: number) {
+function build(full: number, value?: number) {
   const { root, fill, attributes } = barRoot();
-  const bar = new HealthBar(root as unknown as HTMLElement, full);
+  const bar = new Bar(root as unknown as HTMLElement, full, value);
   return { bar, root, fill, attributes };
 }
 
@@ -32,7 +32,7 @@ function build(full: number) {
  * swell it wrote along the way.
  */
 function run(
-  bar: HealthBar,
+  bar: Bar,
   root: { style: { transform: string } },
   fill: { style: { width: string } },
   seconds: number,
@@ -64,6 +64,16 @@ test("A Health bar starts full and at rest", () => {
   expect(attributes["aria-valuemax"]).toBe("21");
   expect(attributes["aria-valuenow"]).toBe("21");
   expect(attributes["aria-valuetext"]).toBe("21 of 21");
+});
+
+test("A Stamina bar can start empty and at rest", () => {
+  const { bar, root, fill, attributes } = build(22, 0);
+
+  bar.update(0);
+
+  expect(fill.style.width).toBe("0%");
+  expect(root.style.transform).toBe("scaleY(1)");
+  expect(attributes["aria-valuetext"]).toBe("0 of 22");
 });
 
 test("A Health bar settles on its share of full Health", () => {

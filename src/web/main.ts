@@ -6,7 +6,7 @@ import Card from "./card";
 import Dealer from "./dealer";
 import Input from "./input";
 import Hud from "./hud";
-import HealthBar from "./health-bar";
+import Bar from "./bar";
 import Stats from "./stats";
 import Script from "./script";
 import Slots from "./slots";
@@ -118,11 +118,11 @@ const title = new Title();
  * left of the row, Restart under the right once the Brawl ends.
  */
 const hud = new Hud(document.querySelector(".hud__status")!);
-const redTeamHealth = new HealthBar(
+const redTeamHealth = new Bar(
   document.querySelector(".health-bar--red-team")!,
   RED_TEAM_FULL_HEALTH,
 );
-const blackTeamHealth = new HealthBar(
+const blackTeamHealth = new Bar(
   document.querySelector(".health-bar--black-team")!,
   BLACK_TEAM_FULL_HEALTH,
 );

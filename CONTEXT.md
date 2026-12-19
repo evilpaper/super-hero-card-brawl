@@ -91,5 +91,5 @@ The amount of an Opponent's attack the Red team's current Offensive brawler abso
 _Avoid_: Armor, shield value
 
 **Stamina**:
-How strong an Opponent the Red team's current Offensive brawler can still withstand. Each hit lowers it to that Opponent's value; an Opponent at or above it knocks the brawler out and leaves the Red team unguarded.
+How strong an Opponent the Red team's current Offensive brawler can still withstand. Playing an Offensive brawler refreshes it to 22, above any Opponent's value. Each hit lowers it to that Opponent's value; an Opponent at or above it knocks the brawler out and leaves the Red team unguarded, with no Defence and no Stamina.
 _Avoid_: Durability

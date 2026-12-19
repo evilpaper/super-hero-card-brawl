@@ -1,14 +1,14 @@
 import Spring from "./spring";
 
 /**
- * How the fill chases new Health. Loose enough to overshoot and settle back,
- * so a hit lands with a wobble.
+ * How the fill chases a new value. Loose enough to overshoot and settle back,
+ * so a change lands with a wobble.
  */
 const FILL_STIFFNESS = 200;
 const FILL_DAMPING = 18;
 
 /**
- * The bar swells for an instant when Health changes, then springs back to
+ * The bar swells for an instant when its value changes, then springs back to
  * its resting height. A bigger change swells it more, up to a limit.
  */
 const POP_STIFFNESS = 900;
@@ -17,56 +17,60 @@ const POP_KICK_PER_POINT = 2.5;
 const POP_KICK_MAX = 30;
 
 /**
- * One team's Health as a bar in the HUD. The fill is a share of the bar, and
- * full Health fills it. Which edge the fill grows from lives in CSS. The
- * share follows a Spring, so the fill overshoots a little and wobbles into
- * place when Health changes, while the whole bar pops.
+ * A HUD readout of a value between zero and full, such as a team's Health or
+ * the Red team's Stamina. The fill is a share of the bar, and full fills it.
+ * Which edge the fill grows from lives in CSS. The share follows a Spring, so
+ * the fill overshoots a little and wobbles into place when the value
+ * changes, while the whole bar pops.
  */
-export default class HealthBar {
+export default class Bar {
   private root: HTMLElement;
   private fill: HTMLElement;
   private full: number;
   private target: number;
-  private health: Spring;
+  private value: Spring;
   private pop: Spring;
 
-  constructor(root: HTMLElement, full: number) {
-    const fill = root.querySelector<HTMLElement>(".health-bar__fill");
+  /**
+   * The bar starts at rest on value, full unless told otherwise.
+   */
+  constructor(root: HTMLElement, full: number, value = full) {
+    const fill = root.querySelector<HTMLElement>(".bar__fill");
 
     if (!fill) {
-      throw new Error("Missing health bar fill");
+      throw new Error("Missing bar fill");
     }
 
     this.root = root;
     this.fill = fill;
     this.full = full;
-    this.target = full;
-    this.health = new Spring(full, FILL_STIFFNESS, FILL_DAMPING);
+    this.target = value;
+    this.value = new Spring(value, FILL_STIFFNESS, FILL_DAMPING);
     this.pop = new Spring(1, POP_STIFFNESS, POP_DAMPING);
     this.root.setAttribute("aria-valuemin", "0");
     this.root.setAttribute("aria-valuemax", String(full));
-    this.describe(full);
+    this.describe(value);
   }
 
   /**
-   * Points the bar at the team's current Health. Screen readers get the new
-   * value at once; the fill catches up in update().
+   * Points the bar at the current value. Screen readers get it at once; the
+   * fill catches up in update().
    */
-  sync(health: number): void {
-    if (health === this.target) {
+  sync(value: number): void {
+    if (value === this.target) {
       return;
     }
 
-    const change = Math.abs(health - this.target);
-    this.target = health;
-    this.describe(health);
+    const change = Math.abs(value - this.target);
+    this.target = value;
+    this.describe(value);
 
     if (prefersReducedMotion()) {
-      this.health.snap(health);
+      this.value.snap(value);
       return;
     }
 
-    this.health.setTarget(health);
+    this.value.setTarget(value);
     this.pop.kick(Math.min(change * POP_KICK_PER_POINT, POP_KICK_MAX));
   }
 
@@ -74,10 +78,10 @@ export default class HealthBar {
    * Advances the springs and writes the fill's width and the bar's swell.
    */
   update(dt: number): void {
-    this.health.update(dt);
+    this.value.update(dt);
     this.pop.update(dt);
 
-    const share = clamp(this.health.getValue() / this.full, 0, 1);
+    const share = clamp(this.value.getValue() / this.full, 0, 1);
     const width = `${round(share * 100)}%`;
     const swell = Math.max(this.pop.getValue(), 0);
     const transform = `scaleY(${round(swell)})`;
@@ -91,9 +95,9 @@ export default class HealthBar {
     }
   }
 
-  private describe(health: number): void {
-    this.root.setAttribute("aria-valuenow", String(health));
-    this.root.setAttribute("aria-valuetext", `${health} of ${this.full}`);
+  private describe(value: number): void {
+    this.root.setAttribute("aria-valuenow", String(value));
+    this.root.setAttribute("aria-valuetext", `${value} of ${this.full}`);
   }
 }
 

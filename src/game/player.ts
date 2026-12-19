@@ -5,6 +5,12 @@
 export const RED_TEAM_FULL_HEALTH = 21;
 
 /**
+ * The Red team's Stamina when an Offensive brawler is played, above any
+ * Opponent's value.
+ */
+export const REFRESHED_STAMINA = 22;
+
+/**
  * The player, who plays the Red team. Holds the Red team's Health, Defence
  * and Stamina, and whether the player may slip past or heal right now.
  */
@@ -118,7 +124,7 @@ export default class Player {
    */
   playOffensiveBrawler(brawlerValue: number): void {
     this.setDefence(brawlerValue);
-    this.setStamina(22);
+    this.setStamina(REFRESHED_STAMINA);
 
     /**
      * If canHeal is false, reset it to true
