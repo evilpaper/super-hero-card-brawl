@@ -1,27 +1,116 @@
 import { expect, test } from "vitest";
+import Game from "../game/game";
+import Card from "../game/card";
 import { CARD_WIDTH } from "./card";
 import { frame } from "./frame";
 import Hud, { HUD_GAP } from "./hud";
+
+/**
+ * An element stand-in with just what Hud, Bar, and Stats touch.
+ */
+function node(textContent = "") {
+  const classes = new Set<string>();
+  const attributes: Record<string, string> = {};
+
+  return {
+    hidden: true,
+    textContent,
+    style: {
+      left: "",
+      right: "",
+      bottom: "",
+      transform: "",
+      width: "",
+      setProperty(_name: string, _value: string) {},
+    },
+    setAttribute(name: string, value: string) {
+      attributes[name] = value;
+    },
+    attributes,
+    classList: {
+      toggle(name: string, on: boolean) {
+        if (on) {
+          classes.add(name);
+        } else {
+          classes.delete(name);
+        }
+      },
+      contains(name: string) {
+        return classes.has(name);
+      },
+    },
+    querySelector(_selector: string): unknown {
+      return null;
+    },
+  };
+}
 
 /**
  * A HUD stand-in with the same shape as the markup in index.html.
  */
 function hudRoot() {
   const properties: Record<string, string> = {};
+  const redFill = node();
+  const blackFill = node();
+  const staminaFill = node();
+  const redBar = node();
+  const blackBar = node();
+  const staminaBar = node();
+  const defenceValue = node("00");
+  const staminaValue = node("00");
+  const defence = node();
+  const stamina = node();
+  const stats = node();
+  const root = node();
 
-  const root = {
-    hidden: true,
-    style: {
-      left: "",
-      right: "",
-      bottom: "",
-      setProperty(name: string, value: string) {
-        properties[name] = value;
-      },
-    },
+  redBar.querySelector = (selector) =>
+    selector === ".bar__fill" ? redFill : null;
+  blackBar.querySelector = (selector) =>
+    selector === ".bar__fill" ? blackFill : null;
+  staminaBar.querySelector = (selector) =>
+    selector === ".bar__fill" ? staminaFill : null;
+  defence.querySelector = (selector) =>
+    selector === ".stat__value" ? defenceValue : null;
+  stamina.querySelector = (selector) =>
+    selector === ".stat__value" ? staminaValue : null;
+  stats.querySelector = (selector) => {
+    if (selector === '[data-stat="defence"]') {
+      return defence;
+    }
+    if (selector === '[data-stat="stamina"]') {
+      return stamina;
+    }
+    if (selector === ".stamina-bar") {
+      return staminaBar;
+    }
+    return null;
+  };
+  root.querySelector = (selector) => {
+    if (selector === ".health-bar--red-team") {
+      return redBar;
+    }
+    if (selector === ".health-bar--black-team") {
+      return blackBar;
+    }
+    if (selector === ".stats") {
+      return stats;
+    }
+    return null;
+  };
+  root.style.setProperty = (name, value) => {
+    properties[name] = value;
   };
 
-  return { root, properties };
+  return {
+    root,
+    properties,
+    redFill,
+    blackFill,
+    redBar,
+    blackBar,
+    defenceValue,
+    staminaValue,
+  };
 }
 
 test("The HUD spans the card row and sits above it", () => {
@@ -50,4 +139,46 @@ test("The HUD show and hide toggle the root", () => {
 
   hud.hide();
   expect(root.hidden).toBe(true);
+});
+
+test("The HUD shows both teams' Health from the Brawl", () => {
+  const { root, redFill, blackFill, redBar, blackBar } = hudRoot();
+  const hud = new Hud(root as unknown as HTMLElement);
+  const game = new Game();
+  game.start();
+
+  hud.sync(game);
+  hud.update(0);
+
+  expect(redFill.style.width).toBe("100%");
+  expect(blackFill.style.width).toBe("100%");
+  expect(redBar.attributes["aria-valuenow"]).toBe("21");
+  expect(blackBar.attributes["aria-valuenow"]).toBe("28");
+
+  game.player.takeAttack(7);
+  hud.sync(game);
+  hud.update(1);
+
+  expect(parseFloat(redFill.style.width)).toBeCloseTo((14 / 21) * 100, 0);
+  expect(redBar.attributes["aria-valuenow"]).toBe("14");
+});
+
+test("The HUD shows the Red team's Defence and Stamina from the Brawl", () => {
+  const { root, defenceValue, staminaValue } = hudRoot();
+  const hud = new Hud(root as unknown as HTMLElement);
+  const game = new Game();
+  game.start();
+  game.wave.cards = [new Card("♦︎", "7", 7, "7 of ♦︎")];
+
+  hud.sync(game);
+  hud.update(1);
+  expect(defenceValue.textContent).toBe("00");
+  expect(staminaValue.textContent).toBe("00");
+
+  game.playCard(game.wave.cards[0]);
+  hud.sync(game);
+  hud.update(1);
+
+  expect(defenceValue.textContent).toBe("07");
+  expect(staminaValue.textContent).toBe("22");
 });
