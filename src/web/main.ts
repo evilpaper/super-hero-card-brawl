@@ -1,13 +1,10 @@
-import Game, { BLACK_TEAM_FULL_HEALTH } from "../game/game";
-import { RED_TEAM_FULL_HEALTH } from "../game/player";
+import Game from "../game/game";
 import Loop from "./loop";
 import Scene from "./scene";
 import Card from "./card";
 import Dealer from "./dealer";
 import Input from "./input";
 import Hud from "./hud";
-import Bar from "./bar";
-import Stats from "./stats";
 import Script from "./script";
 import Slots from "./slots";
 import Title from "./title";
@@ -118,15 +115,6 @@ const title = new Title();
  * left of the row, Restart under the right once the Brawl ends.
  */
 const hud = new Hud(document.querySelector(".hud__status")!);
-const redTeamHealth = new Bar(
-  document.querySelector(".health-bar--red-team")!,
-  RED_TEAM_FULL_HEALTH,
-);
-const blackTeamHealth = new Bar(
-  document.querySelector(".health-bar--black-team")!,
-  BLACK_TEAM_FULL_HEALTH,
-);
-const stats = new Stats(document.querySelector(".stats")!);
 const restart = document.querySelector<HTMLButtonElement>(".restart")!;
 const knockedOut = new KnockedOut(restart);
 const victory = new Victory(restart);
@@ -236,12 +224,8 @@ slipPast.listen(() => {
 function update(dt: number) {
   script.update(dt);
   scene.update(dt);
-  redTeamHealth.sync(game.player.getHealth());
-  redTeamHealth.update(dt);
-  blackTeamHealth.sync(game.getBlackTeamHealth());
-  blackTeamHealth.update(dt);
-  stats.sync(game.player);
-  stats.update(dt);
+  hud.sync(game);
+  hud.update(dt);
   slipPast.sync(game.player.getCanSlipPast() && !input.isLocked());
   syncCover();
 }
