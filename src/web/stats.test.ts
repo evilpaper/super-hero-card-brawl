@@ -8,12 +8,21 @@ import Stats from "./stats";
  */
 function node(textContent = "") {
   const classes = new Set<string>();
+  const attributes: Record<string, string> = {};
 
   return {
     textContent,
     clientWidth: 220,
+    clientHeight: 36,
     offsetWidth: 16,
-    style: { width: "" },
+    style: { width: "", left: "" },
+    getAttribute(name: string) {
+      return attributes[name] ?? null;
+    },
+    setAttribute(name: string, value: string) {
+      attributes[name] = value;
+    },
+    attributes,
     classList: {
       toggle(name: string, on: boolean) {
         if (on) {
@@ -36,50 +45,32 @@ function node(textContent = "") {
  * A stats stand-in with the same shape as the markup in index.html.
  */
 function statsRoot() {
-  const defenceLine = node();
-  const staminaLine = node();
   const defenceValue = node("0");
   const staminaValue = node("0");
-  const defence = node();
-  const stamina = node();
+  const path = node();
+  const stroke = node();
   const meter = node();
-  const fork = node();
   const defenceReadout = node("Defence 0");
   const staminaReadout = node("Stamina 0");
   const root = node();
 
   defenceValue.offsetWidth = 8;
   staminaValue.offsetWidth = 8;
-  defence.querySelector = (selector) => {
-    if (selector === ".meter__line") {
-      return defenceLine;
-    }
-    if (selector === ".meter__value") {
-      return defenceValue;
-    }
-    return null;
-  };
-  stamina.querySelector = (selector) => {
-    if (selector === ".meter__line") {
-      return staminaLine;
-    }
-    if (selector === ".meter__value") {
-      return staminaValue;
-    }
-    return null;
-  };
   root.querySelector = (selector) => {
     if (selector === ".meter") {
       return meter;
     }
-    if (selector === ".meter__fork") {
-      return fork;
+    if (selector === ".meter__stroke") {
+      return stroke;
+    }
+    if (selector === ".meter__path") {
+      return path;
     }
     if (selector === '[data-stat="defence"]') {
-      return defence;
+      return defenceValue;
     }
     if (selector === '[data-stat="stamina"]') {
-      return stamina;
+      return staminaValue;
     }
     if (selector === '[data-readout="defence"]') {
       return defenceReadout;
@@ -95,8 +86,7 @@ function statsRoot() {
     stats,
     root,
     meter,
-    defenceLine,
-    staminaLine,
+    path,
     defenceValue,
     staminaValue,
     defenceReadout,
@@ -219,7 +209,7 @@ test("Live Stamina changes do not blink", () => {
 });
 
 test("Lighting the meter snaps to the lengths already being shown", () => {
-  const { stats, defenceValue, staminaValue, staminaLine } = statsRoot();
+  const { stats, defenceValue, staminaValue, path } = statsRoot();
   const player = new Player();
 
   stats.sync(player, tile(7));
@@ -227,11 +217,11 @@ test("Lighting the meter snaps to the lengths already being shown", () => {
 
   expect(defenceValue.textContent).toBe("7");
   expect(staminaValue.textContent).toBe("22");
-  expect(parseFloat(staminaLine.style.width)).toBeGreaterThan(0);
+  expect(path.getAttribute("d")).toMatch(/H \d/);
 });
 
 test("A full Stamina hairline plus its number ends at the Health bar", () => {
-  const { stats, staminaLine, staminaValue } = statsRoot();
+  const { stats, staminaValue } = statsRoot();
   const player = new Player();
 
   player.playOffensiveBrawler(7);
@@ -239,45 +229,57 @@ test("A full Stamina hairline plus its number ends at the Health bar", () => {
   stats.update(1);
 
   const farEdge =
-    16 + parseFloat(staminaLine.style.width) + 4 + staminaValue.offsetWidth;
+    parseFloat(staminaValue.style.left) + staminaValue.offsetWidth;
   expect(farEdge).toBeCloseTo(220, 5);
 });
 
 test("Defence 11 reaches half as far as Stamina 22", () => {
-  const { stats, defenceLine, staminaLine, defenceValue, staminaValue } =
-    statsRoot();
+  const { stats, defenceValue, staminaValue } = statsRoot();
   const player = new Player();
 
   stats.sync(player, tile(11));
   stats.update(0);
 
   const defenceEdge =
-    16 + parseFloat(defenceLine.style.width) + 4 + defenceValue.offsetWidth;
+    parseFloat(defenceValue.style.left) + defenceValue.offsetWidth;
   const staminaEdge =
-    16 + parseFloat(staminaLine.style.width) + 4 + staminaValue.offsetWidth;
+    parseFloat(staminaValue.style.left) + staminaValue.offsetWidth;
 
   expect(defenceEdge).toBeCloseTo(staminaEdge / 2, 5);
 });
 
 test("The hairline yields when Stamina grows from one digit to two", () => {
-  const { stats, staminaLine, staminaValue } = statsRoot();
+  const { stats, staminaValue } = statsRoot();
   const player = new Player();
 
   player.setDefence(7);
   player.setStamina(9);
   stats.sync(player);
   stats.update(1);
-  const short = parseFloat(staminaLine.style.width);
+  const short = parseFloat(staminaValue.style.left);
 
   staminaValue.offsetWidth = 16;
   player.setStamina(10);
   stats.sync(player);
   stats.update(1);
-  const longerValue = parseFloat(staminaLine.style.width);
-  const farEdge = 16 + longerValue + 4 + staminaValue.offsetWidth;
+  const longerValue = parseFloat(staminaValue.style.left);
+  const farEdge = longerValue + staminaValue.offsetWidth;
 
   expect(longerValue).toBeLessThan(short + 20);
   expect(farEdge).toBeCloseTo((10 / 22) * 220, 5);
+});
+
+test("The meter is one stroke through the stem and both branches", () => {
+  const { stats, path } = statsRoot();
+  const player = new Player();
+
+  player.playOffensiveBrawler(7);
+  stats.sync(player);
+  stats.update(1);
+
+  const drawn = path.getAttribute("d") ?? "";
+  expect(drawn.includes(" H 0 H 6 C")).toBe(true);
+  expect(drawn.startsWith("M ")).toBe(true);
 });
 
 test("Nothing blinks when the player prefers reduced motion", () => {

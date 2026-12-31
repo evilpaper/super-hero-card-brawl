@@ -16,6 +16,7 @@ function node(textContent = "") {
     hidden: true,
     textContent,
     clientWidth: 220,
+    clientHeight: 36,
     offsetWidth: 16,
     style: {
       left: "",
@@ -24,6 +25,9 @@ function node(textContent = "") {
       transform: "",
       width: "",
       setProperty(_name: string, _value: string) {},
+    },
+    getAttribute(name: string) {
+      return attributes[name] ?? null;
     },
     setAttribute(name: string, value: string) {
       attributes[name] = value;
@@ -56,14 +60,11 @@ function hudRoot() {
   const blackFill = node();
   const redBar = node();
   const blackBar = node();
-  const defenceLine = node();
-  const staminaLine = node();
   const defenceValue = node("0");
   const staminaValue = node("0");
-  const defence = node();
-  const stamina = node();
+  const path = node();
+  const stroke = node();
   const meter = node();
-  const fork = node();
   const defenceReadout = node("Defence 0");
   const staminaReadout = node("Stamina 0");
   const stats = node();
@@ -75,36 +76,21 @@ function hudRoot() {
     selector === ".bar__fill" ? redFill : null;
   blackBar.querySelector = (selector) =>
     selector === ".bar__fill" ? blackFill : null;
-  defence.querySelector = (selector) => {
-    if (selector === ".meter__line") {
-      return defenceLine;
-    }
-    if (selector === ".meter__value") {
-      return defenceValue;
-    }
-    return null;
-  };
-  stamina.querySelector = (selector) => {
-    if (selector === ".meter__line") {
-      return staminaLine;
-    }
-    if (selector === ".meter__value") {
-      return staminaValue;
-    }
-    return null;
-  };
   stats.querySelector = (selector) => {
     if (selector === ".meter") {
       return meter;
     }
-    if (selector === ".meter__fork") {
-      return fork;
+    if (selector === ".meter__stroke") {
+      return stroke;
+    }
+    if (selector === ".meter__path") {
+      return path;
     }
     if (selector === '[data-stat="defence"]') {
-      return defence;
+      return defenceValue;
     }
     if (selector === '[data-stat="stamina"]') {
-      return stamina;
+      return staminaValue;
     }
     if (selector === '[data-readout="defence"]') {
       return defenceReadout;

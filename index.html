@@ -63,30 +63,11 @@
           aria-label="Red team"
         >
           <div class="meter" aria-hidden="true">
-            <svg class="meter__fork" viewBox="0 0 16 32" aria-hidden="true">
-              <path
-                d="M0 16 H6 M6 16 L16 6 M6 16 L16 26"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="square"
-                vector-effect="non-scaling-stroke"
-              />
+            <svg class="meter__stroke" aria-hidden="true">
+              <path class="meter__path"></path>
             </svg>
-            <div
-              class="meter__branch meter__branch--defence"
-              data-stat="defence"
-            >
-              <span class="meter__line"></span>
-              <strong class="meter__value">0</strong>
-            </div>
-            <div
-              class="meter__branch meter__branch--stamina"
-              data-stat="stamina"
-            >
-              <span class="meter__line"></span>
-              <strong class="meter__value">0</strong>
-            </div>
+            <strong class="meter__value" data-stat="defence">0</strong>
+            <strong class="meter__value" data-stat="stamina">0</strong>
           </div>
           <p class="visually-hidden">
             <span data-readout="defence">Defence 0</span>

@@ -1,24 +1,28 @@
 import Count from "./count";
-import { lineLength, readoutLength } from "./readout";
+import { lineEnd, readoutLength } from "./readout";
 
 /**
- * One branch of the Defence and Stamina meter: a hairline that grows with
- * the value, and the number just after it. The count eases the digits; the
- * line follows the same eased value so both land together.
+ * One branch of the Defence and Stamina meter: the number that sits just
+ * after the hairline. The count eases the digits; the line end follows the
+ * same eased value so both land together.
  */
 export default class Hairline {
-  private line: HTMLElement;
   private valueNode: HTMLElement;
   private count: Count;
+  private end: number;
 
-  constructor(line: HTMLElement, valueNode: HTMLElement) {
-    this.line = line;
+  constructor(valueNode: HTMLElement) {
     this.valueNode = valueNode;
     this.count = new Count(readNumber(valueNode));
+    this.end = 0;
   }
 
   getTarget(): number {
     return this.count.getTarget();
+  }
+
+  getLineEnd(): number {
+    return this.end;
   }
 
   /**
@@ -43,21 +47,16 @@ export default class Hairline {
   }
 
   /**
-   * Sizes the hairline so the number's far edge sits at this value's share
-   * of the shared scale.
+   * Places the number so its far edge sits at this value's share of the
+   * shared scale, with a gap after the hairline.
    */
-  layout(trackWidth: number, lineStart: number, gap: number): void {
+  layout(trackWidth: number, start: number, gap: number): void {
     const readout = readoutLength(this.count.getValue(), trackWidth);
-    const width = lineLength(
-      readout,
-      lineStart,
-      gap,
-      widthOf(this.valueNode),
-    );
-    const next = `${round(width)}px`;
+    this.end = lineEnd(readout, start, gap, widthOf(this.valueNode));
+    const left = `${round(this.end + gap)}px`;
 
-    if (this.line.style.width !== next) {
-      this.line.style.width = next;
+    if (this.valueNode.style.left !== left) {
+      this.valueNode.style.left = left;
     }
   }
 }

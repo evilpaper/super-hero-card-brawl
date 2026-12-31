@@ -34,3 +34,16 @@ export function lineLength(
 ): number {
   return Math.max(0, readout - lineStart - gap - numberWidth);
 }
+
+/**
+ * Where the hairline stops, measured from the left of the Health bar. The
+ * number then sits just after that point.
+ */
+export function lineEnd(
+  readout: number,
+  lineStart: number,
+  gap: number,
+  numberWidth: number,
+): number {
+  return lineStart + lineLength(readout, lineStart, gap, numberWidth);
+}
