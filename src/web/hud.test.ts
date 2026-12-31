@@ -15,6 +15,8 @@ function node(textContent = "") {
   return {
     hidden: true,
     textContent,
+    clientWidth: 220,
+    offsetWidth: 16,
     style: {
       left: "",
       right: "",
@@ -52,36 +54,63 @@ function hudRoot() {
   const properties: Record<string, string> = {};
   const redFill = node();
   const blackFill = node();
-  const staminaFill = node();
   const redBar = node();
   const blackBar = node();
-  const staminaBar = node();
-  const defenceValue = node("00");
-  const staminaValue = node("00");
+  const defenceLine = node();
+  const staminaLine = node();
+  const defenceValue = node("0");
+  const staminaValue = node("0");
   const defence = node();
   const stamina = node();
+  const meter = node();
+  const fork = node();
+  const defenceReadout = node("Defence 0");
+  const staminaReadout = node("Stamina 0");
   const stats = node();
   const root = node();
 
+  defenceValue.offsetWidth = 8;
+  staminaValue.offsetWidth = 8;
   redBar.querySelector = (selector) =>
     selector === ".bar__fill" ? redFill : null;
   blackBar.querySelector = (selector) =>
     selector === ".bar__fill" ? blackFill : null;
-  staminaBar.querySelector = (selector) =>
-    selector === ".bar__fill" ? staminaFill : null;
-  defence.querySelector = (selector) =>
-    selector === ".stat__value" ? defenceValue : null;
-  stamina.querySelector = (selector) =>
-    selector === ".stat__value" ? staminaValue : null;
+  defence.querySelector = (selector) => {
+    if (selector === ".meter__line") {
+      return defenceLine;
+    }
+    if (selector === ".meter__value") {
+      return defenceValue;
+    }
+    return null;
+  };
+  stamina.querySelector = (selector) => {
+    if (selector === ".meter__line") {
+      return staminaLine;
+    }
+    if (selector === ".meter__value") {
+      return staminaValue;
+    }
+    return null;
+  };
   stats.querySelector = (selector) => {
+    if (selector === ".meter") {
+      return meter;
+    }
+    if (selector === ".meter__fork") {
+      return fork;
+    }
     if (selector === '[data-stat="defence"]') {
       return defence;
     }
     if (selector === '[data-stat="stamina"]') {
       return stamina;
     }
-    if (selector === ".stamina-bar") {
-      return staminaBar;
+    if (selector === '[data-readout="defence"]') {
+      return defenceReadout;
+    }
+    if (selector === '[data-readout="stamina"]') {
+      return staminaReadout;
     }
     return null;
   };
@@ -110,6 +139,7 @@ function hudRoot() {
     blackBar,
     defenceValue,
     staminaValue,
+    meter,
   };
 }
 
@@ -164,7 +194,7 @@ test("The HUD shows both teams' Health from the Brawl", () => {
 });
 
 test("The HUD shows the Red team's Defence and Stamina from the Brawl", () => {
-  const { root, defenceValue, staminaValue } = hudRoot();
+  const { root, defenceValue, staminaValue, meter } = hudRoot();
   const hud = new Hud(root as unknown as HTMLElement);
   const game = new Game();
   game.start();
@@ -172,13 +202,29 @@ test("The HUD shows the Red team's Defence and Stamina from the Brawl", () => {
 
   hud.sync(game);
   hud.update(1);
-  expect(defenceValue.textContent).toBe("00");
-  expect(staminaValue.textContent).toBe("00");
+  expect(defenceValue.textContent).toBe("0");
+  expect(staminaValue.textContent).toBe("0");
+  expect(meter.classList.contains("is-lit")).toBe(false);
 
   game.playCard(game.wave.cards[0]);
   hud.sync(game);
   hud.update(1);
 
-  expect(defenceValue.textContent).toBe("07");
+  expect(defenceValue.textContent).toBe("7");
+  expect(staminaValue.textContent).toBe("22");
+  expect(meter.classList.contains("is-lit")).toBe(true);
+});
+
+test("The HUD previews an unplayed Tile passed in from the view", () => {
+  const { root, defenceValue, staminaValue } = hudRoot();
+  const hud = new Hud(root as unknown as HTMLElement);
+  const game = new Game();
+  const preview = new Card("♦︎", "7", 7, "7 of ♦︎");
+  game.start();
+
+  hud.sync(game, preview);
+  hud.update(0);
+
+  expect(defenceValue.textContent).toBe("7");
   expect(staminaValue.textContent).toBe("22");
 });

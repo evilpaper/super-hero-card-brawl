@@ -62,16 +62,35 @@
           aria-live="polite"
           aria-label="Red team"
         >
-          <p class="stat defence" data-stat="defence">
-            <span class="visually-hidden">defence</span>
-            <strong class="stat__value">00</strong>
-          </p>
-          <div class="bar stamina-bar" aria-hidden="true">
-            <div class="bar__fill"></div>
+          <div class="meter" aria-hidden="true">
+            <svg class="meter__fork" viewBox="0 0 16 32" aria-hidden="true">
+              <path
+                d="M0 16 H6 M6 16 L16 6 M6 16 L16 26"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="square"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <div
+              class="meter__branch meter__branch--defence"
+              data-stat="defence"
+            >
+              <span class="meter__line"></span>
+              <strong class="meter__value">0</strong>
+            </div>
+            <div
+              class="meter__branch meter__branch--stamina"
+              data-stat="stamina"
+            >
+              <span class="meter__line"></span>
+              <strong class="meter__value">0</strong>
+            </div>
           </div>
-          <p class="stat" data-stat="stamina">
-            <strong class="stat__value">00</strong>
-            <span class="stat__label">stamina</span>
+          <p class="visually-hidden">
+            <span data-readout="defence">Defence 0</span>
+            <span data-readout="stamina">Stamina 0</span>
           </p>
         </div>
       </div>

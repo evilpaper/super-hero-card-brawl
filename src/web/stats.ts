@@ -1,181 +1,206 @@
+import GameCard from "../game/card";
 import Player, { REFRESHED_STAMINA } from "../game/player";
-import Bar from "./bar";
-import Count from "./count";
-import Spring from "./spring";
+import Hairline from "./hairline";
 
 /**
- * The Defence box pops when Defence changes, then springs back to its resting
- * size. Every change pops it a little, a bigger one a little more, up to a
- * limit, so the box never grows past its neighbours.
+ * How long the double flash lasts when the meter lights or a Tile preview
+ * replaces the live readout, in seconds.
  */
-const POP_STIFFNESS = 900;
-const POP_DAMPING = 18;
-const POP_KICK_BASE = 4;
-const POP_KICK_PER_POINT = 0.4;
-const POP_KICK_MAX = 9;
+const BLINK_SECONDS = 0.28;
 
 /**
- * The row shakes sideways when the Offensive brawler is knocked out. Loose
- * enough to rattle a few times before it settles, in CSS pixels per second.
+ * Fallback gap between a hairline and its number, in CSS pixels, when the
+ * stylesheet has not provided --meter-gap.
  */
-const SHAKE_STIFFNESS = 700;
-const SHAKE_DAMPING = 12;
-const SHAKE_KICK = 260;
+const METER_GAP = 4;
 
 /**
- * The Red team's Defence and Stamina, as the player sees them, in one row
- * under the Red team's Health bar: Defence in a box, then Stamina as a Bar and
- * a number. Each number is a Count that eases to the player value. The box
- * pops when Defence changes, and the whole row shakes when the Offensive
- * brawler is knocked out.
+ * The Red team's Defence and Stamina, as a forked hairline meter under the
+ * Red team Health bar. Upper branch is Defence, lower is Stamina. The meter
+ * stays in the DOM with reserved space even while it is invisible, so the
+ * Health bars do not move. While an unplayed Tile is selected or dragged,
+ * the meter previews that Tile as a fresh Offensive brawler.
  */
 export default class Stats {
   private root: HTMLElement;
-  private defenceBox: HTMLElement;
-  private defenceNode: HTMLElement;
-  private staminaNode: HTMLElement;
-  private defence: Count;
-  private stamina: Count;
-  private staminaBar: Bar;
-  private pop: Spring;
-  private shake: Spring;
+  private meter: HTMLElement;
+  private fork: HTMLElement;
+  private defenceReadout: HTMLElement;
+  private staminaReadout: HTMLElement;
+  private defence: Hairline;
+  private stamina: Hairline;
+  private lit: boolean;
+  private previewId: string | null;
+  private blinkLeft: number;
 
   constructor(root: HTMLElement) {
     this.root = root;
-    this.defenceBox = statNode(root, "defence");
-    this.defenceNode = valueNode(this.defenceBox, "defence");
-    this.staminaNode = valueNode(statNode(root, "stamina"), "stamina");
-    this.defence = new Count(readNumber(this.defenceNode));
-    this.stamina = new Count(readNumber(this.staminaNode));
-    this.staminaBar = new Bar(
-      barNode(root),
-      REFRESHED_STAMINA,
-      this.stamina.getTarget(),
-    );
-    this.pop = new Spring(1, POP_STIFFNESS, POP_DAMPING);
-    this.shake = new Spring(0, SHAKE_STIFFNESS, SHAKE_DAMPING);
-    this.markEmpty(this.defence.getTarget());
+    this.meter = child(root, ".meter");
+    this.fork = child(root, ".meter__fork");
+    this.defenceReadout = child(root, '[data-readout="defence"]');
+    this.staminaReadout = child(root, '[data-readout="stamina"]');
+    this.defence = hairline(root, "defence");
+    this.stamina = hairline(root, "stamina");
+    this.lit = false;
+    this.previewId = null;
+    this.blinkLeft = 0;
+    this.meter.classList.toggle("is-lit", false);
+    this.meter.classList.toggle("is-blinking", false);
   }
 
   /**
-   * Points the counts and the bar at the player's current numbers. The
-   * visible digits and the fill catch up in update().
+   * Points the meter at the Red team's live numbers, or at an unplayed Tile
+   * while that Tile is under the pointer or in the hand. Screen readers get
+   * the values at once; the hairlines and digits catch up in update().
    */
-  sync(player: Player): void {
-    const defence = player.getDefence();
-    const stamina = player.getStamina();
-    const defenceChange = Math.abs(defence - this.defence.getTarget());
-    const knockedOut = stamina === 0 && this.stamina.getTarget() > 0;
+  sync(player: Player, tile: GameCard | null = null): void {
+    const preview = tile !== null;
+    const defence = preview ? tile.getValue() : player.getDefence();
+    const stamina = preview ? REFRESHED_STAMINA : player.getStamina();
+    const showing = preview || guarded(player);
+    const previewId = preview ? tile.getId() : null;
+    const lighting = showing && !this.lit;
+    const switchedTile =
+      previewId !== null && previewId !== this.previewId;
 
     this.defence.setTarget(defence);
     this.stamina.setTarget(stamina);
-    this.staminaBar.sync(stamina);
+    this.announce(defence, stamina);
 
-    if (defenceChange > 0) {
-      this.markEmpty(defence);
+    if (lighting) {
+      this.defence.snap(defence);
+      this.stamina.snap(stamina);
     }
 
-    if (prefersReducedMotion()) {
-      return;
+    this.lit = showing;
+    this.previewId = previewId;
+    this.meter.classList.toggle("is-lit", showing);
+
+    if ((lighting || switchedTile) && showing) {
+      this.blink();
     }
 
-    if (defenceChange > 0) {
-      this.pop.kick(
-        Math.min(POP_KICK_BASE + defenceChange * POP_KICK_PER_POINT, POP_KICK_MAX),
-      );
-    }
-
-    if (knockedOut) {
-      this.shake.kick(SHAKE_KICK);
+    if (!showing) {
+      this.blinkLeft = 0;
+      this.meter.classList.toggle("is-blinking", false);
     }
   }
 
   /**
-   * Advances the counts, the bar and the springs, then writes whole numbers
-   * and transforms into the DOM.
+   * Advances the hairlines, sizes them to the Health bar, and finishes a
+   * blink when its time is up.
    */
   update(dt: number): void {
     this.defence.update(dt);
     this.stamina.update(dt);
-    this.staminaBar.update(dt);
-    this.pop.update(dt);
-    this.shake.update(dt);
+    this.layout();
 
-    writeNumber(this.defenceNode, this.defence.getDisplay());
-    writeNumber(this.staminaNode, this.stamina.getDisplay());
-    writeTransform(
-      this.defenceBox,
-      `scale(${round(Math.max(this.pop.getValue(), 0))})`,
-    );
-    writeTransform(this.root, `translateX(${round(this.shake.getValue())}px)`);
+    if (this.blinkLeft > 0) {
+      this.blinkLeft = Math.max(0, this.blinkLeft - dt);
+      this.meter.classList.toggle("is-blinking", this.blinkLeft > 0);
+    }
   }
 
   /**
-   * With no Defence, the box fades to an outline so the player sees the Red
-   * team is unguarded.
+   * Screen readers always hear Defence and Stamina by name. The visible
+   * numbers are not the live region; these named readouts are.
    */
-  private markEmpty(defence: number): void {
-    this.defenceBox.classList.toggle("is-empty", defence === 0);
+  private announce(defence: number, stamina: number): void {
+    writeReadout(this.defenceReadout, "Defence", defence);
+    writeReadout(this.staminaReadout, "Stamina", stamina);
+  }
+
+  private layout(): void {
+    const trackWidth = this.root.clientWidth;
+    const lineStart = widthOf(this.fork);
+    const gap = gapOf(this.root);
+
+    this.defence.layout(trackWidth, lineStart, gap);
+    this.stamina.layout(trackWidth, lineStart, gap);
+  }
+
+  /**
+   * A short double flash. Reduced motion skips it and leaves the meter lit.
+   */
+  private blink(): void {
+    if (prefersReducedMotion()) {
+      this.blinkLeft = 0;
+      this.meter.classList.toggle("is-blinking", false);
+      return;
+    }
+
+    this.blinkLeft = BLINK_SECONDS;
+    this.meter.classList.toggle("is-blinking", true);
   }
 }
 
-function statNode(root: HTMLElement, name: string): HTMLElement {
-  const node = root.querySelector<HTMLElement>(`[data-stat="${name}"]`);
+function guarded(player: Player): boolean {
+  return player.getDefence() > 0 || player.getStamina() > 0;
+}
+
+function hairline(root: HTMLElement, name: string): Hairline {
+  const branch = child(root, `[data-stat="${name}"]`);
+  return new Hairline(
+    child(branch, ".meter__line"),
+    child(branch, ".meter__value"),
+  );
+}
+
+function child(root: HTMLElement, selector: string): HTMLElement {
+  const node = root.querySelector<HTMLElement>(selector);
 
   if (!node) {
-    throw new Error(`Missing stat for ${name}`);
+    throw new Error(`Missing HUD node for ${selector}`);
   }
 
   return node;
 }
 
-function valueNode(stat: HTMLElement, name: string): HTMLElement {
-  const node = stat.querySelector<HTMLElement>(".stat__value");
-
-  if (!node) {
-    throw new Error(`Missing stats value for ${name}`);
-  }
-
-  return node;
-}
-
-function barNode(root: HTMLElement): HTMLElement {
-  const node = root.querySelector<HTMLElement>(".stamina-bar");
-
-  if (!node) {
-    throw new Error("Missing stamina bar");
-  }
-
-  return node;
-}
-
-function readNumber(node: HTMLElement): number {
-  return Number(node.textContent) || 0;
-}
-
-/**
- * Two digits, so 0 through 9 occupy the same width as 10 through 22.
- */
-function writeNumber(node: HTMLElement, value: number): void {
-  const next = String(value).padStart(2, "0");
+function writeReadout(node: HTMLElement, name: string, value: number): void {
+  const next = `${name} ${value}`;
 
   if (node.textContent !== next) {
     node.textContent = next;
   }
 }
 
-function writeTransform(node: HTMLElement, transform: string): void {
-  if (node.style.transform !== transform) {
-    node.style.transform = transform;
+/**
+ * SVG nodes do not always expose offsetWidth, so the fork is measured from
+ * its box. Tests that only stub offsetWidth still work.
+ */
+function widthOf(node: HTMLElement): number {
+  if (typeof node.getBoundingClientRect === "function") {
+    const width = node.getBoundingClientRect().width;
+
+    if (width > 0) {
+      return width;
+    }
   }
+
+  return node.offsetWidth;
 }
 
-/**
- * A resting spring keeps drifting by tiny amounts. Rounding stops those from
- * rewriting the style every frame.
- */
-function round(value: number): number {
-  return Math.round(value * 1000) / 1000;
+function gapOf(root: HTMLElement): number {
+  if (typeof getComputedStyle === "undefined") {
+    return METER_GAP;
+  }
+
+  const raw = getComputedStyle(root).getPropertyValue("--meter-gap").trim();
+  const value = parseFloat(raw);
+
+  if (!Number.isFinite(value)) {
+    return METER_GAP;
+  }
+
+  if (raw.endsWith("rem")) {
+    const rootSize =
+      typeof document === "undefined"
+        ? 16
+        : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    return value * rootSize;
+  }
+
+  return value;
 }
 
 function prefersReducedMotion(): boolean {

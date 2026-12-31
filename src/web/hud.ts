@@ -1,3 +1,4 @@
+import GameCard from "../game/card";
 import Game, { BLACK_TEAM_FULL_HEALTH } from "../game/game";
 import { RED_TEAM_FULL_HEALTH } from "../game/player";
 import Bar from "./bar";
@@ -13,10 +14,10 @@ export const HUD_GAP = 28;
 
 /**
  * The teams' readouts above the card row: both Health bars on one line, and
- * the Red team's Defence and Stamina under its bar. The HUD finds those
- * nodes, pins the block across the card row, and tells CSS how wide a card
- * is. The grid in style.css places everything inside. Each frame it reads
- * the Brawl and ticks the bars and counts.
+ * the Red team's Defence and Stamina meter under its bar. The HUD finds
+ * those nodes, pins the block across the card row, and tells CSS how wide a
+ * card is. The grid in style.css places everything inside. Each frame it
+ * reads the Brawl and ticks the bars and the meter.
  */
 export default class Hud {
   private root: HTMLElement;
@@ -56,13 +57,15 @@ export default class Hud {
   }
 
   /**
-   * Points the Health bars and the Defence and Stamina row at the Brawl.
-   * The fills and digits catch up in update().
+   * Points the Health bars and the Defence and Stamina meter at the Brawl.
+   * An unplayed Tile under the pointer or in the hand is previewed instead
+   * of the live Defence and Stamina. The fills and digits catch up in
+   * update().
    */
-  sync(game: Game): void {
+  sync(game: Game, tile: GameCard | null = null): void {
     this.redTeamHealth.sync(game.player.getHealth());
     this.blackTeamHealth.sync(game.getBlackTeamHealth());
-    this.stats.sync(game.player);
+    this.stats.sync(game.player, tile);
   }
 
   /**

@@ -155,3 +155,18 @@ test("A grabbed card should stay lifted after the pointer leaves", () => {
   expect(card.getDepth()).toBe(0);
 });
 
+test("The HUD can tell when a card is under the pointer or in the hand", () => {
+  const card = makeCard();
+
+  expect(card.isPointerOver()).toBe(false);
+  expect(card.isGrabbed()).toBe(false);
+
+  card.setPointer(0, 0);
+  expect(card.isPointerOver()).toBe(true);
+
+  card.setPointer(null, null);
+  card.grab();
+  expect(card.isPointerOver()).toBe(false);
+  expect(card.isGrabbed()).toBe(true);
+});
+
