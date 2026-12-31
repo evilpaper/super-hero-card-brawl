@@ -153,14 +153,14 @@ body.is-covered .hud {
  * Readouts above the card row. JavaScript pins the block across the row and
  * sets --card-width. The Health bars share the first line, the Red team on
  * the left and the Black team on the right, each one card wide. The Red
- * team's Defence and Stamina sit under its bar. The block is pinned by its
- * bottom edge, so taller text pushes both bars up together.
+ * team's Defence and Stamina meter sits under its bar. The block is pinned
+ * by its bottom edge, so taller text pushes both bars up together.
  */
 .hud__status {
   position: absolute;
   display: grid;
   grid-template-columns: var(--card-width) 1fr var(--card-width);
-  row-gap: 1rem;
+  row-gap: 0.4rem;
   user-select: none;
 }
 
@@ -169,7 +169,7 @@ body.is-covered .hud {
 }
 
 /**
- * Chrome shared by the Health and Stamina bars. The track clips the fill.
+ * Chrome shared by the Health bars. The track clips the fill.
  * JavaScript sets the fill's width and the bar's swell.
  */
 .bar {
@@ -203,83 +203,102 @@ body.is-covered .hud {
 }
 
 /**
- * The Red team's Defence and Stamina, one card wide under its Health bar:
- * the Defence box, the Stamina bar taking whatever width is left, then the
- * Stamina number and label.
+ * The Red team's Defence and Stamina, one card wide under its Health bar.
+ * The reserved height stays even while the meter is invisible, so the
+ * Health bars do not move. Sizes and timings live here so they can be
+ * retuned later.
  */
 .stats {
+  --meter-height: 2.25rem;
+  --meter-stem: 0.375rem;
+  --meter-bend: 0.625rem;
+  --meter-hairline: 1.5px;
+  --meter-gap: 0.3rem;
+  --meter-blink: 0.28s;
+  --meter-fade: 0.45s;
   grid-column: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  position: relative;
+  height: var(--meter-height);
   min-width: 0;
   color: var(--ink);
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   line-height: 1;
 }
 
-.stat {
-  display: flex;
-  gap: 0.4rem;
-  align-items: baseline;
-  margin: 0;
-}
-
 /**
- * Defence sits in a solid card-coloured box. With no Defence it fades to an
- * outline, sized the same so nothing shifts. JavaScript sets the pop.
+ * One SVG stroke draws the stem, both bends, and both growing lines.
+ * JavaScript writes the paths and places each number just after its line.
  */
-.defence {
-  padding: 0.3em 0.35em;
-  border-radius: 2px;
-  background: var(--card-stock);
-  color: var(--table);
+.meter {
+  position: relative;
+  height: 100%;
+  color: var(--card-stock);
+  opacity: 0;
+  transition: opacity var(--meter-fade) ease;
 }
 
-.defence.is-empty {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--card-stock-faint);
-  color: var(--ink-muted);
+.meter.is-lit {
+  opacity: 1;
 }
 
-/**
- * A slimmer cousin of the Health bar, rounded at both ends.
- */
-.stamina-bar {
-  flex: 1;
-  min-width: 1.5rem;
-  height: 3px;
-  border-radius: 999px;
+.meter.is-blinking {
+  animation: meter-blink var(--meter-blink) linear;
 }
 
-.stat__label {
-  font-family: "Whyte Inktrap Regular", sans-serif;
-  color: var(--ink-muted);
-  font-size: 0.85em;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.meter__stroke {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.stat__value {
-  min-width: 2ch;
+.meter__path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--meter-hairline);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.meter__value {
+  position: absolute;
   font-family: "Whyte Inktrap Heavy", sans-serif;
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  color: var(--ink);
   letter-spacing: 0.04em;
+  transform: translateY(-50%);
 }
 
-/**
- * On narrow screens a card is too slim for the label, so only screen readers
- * get it.
- */
-@media (max-width: 640px) {
-  .stat__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+.meter__value[data-stat="defence"] {
+  top: 28%;
+}
+
+.meter__value[data-stat="stamina"] {
+  top: 72%;
+}
+
+@keyframes meter-blink {
+  0%,
+  30%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+
+  15%,
+  45% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter {
+    transition: none;
+  }
+
+  .meter.is-blinking {
+    animation: none;
   }
 }
 
@@ -302,8 +321,8 @@ body.is-covered .hud {
   margin: 0;
   padding: 0.4rem 1.2rem;
   border-style: solid;
-  border-width: 2px;
-  border-color: var(--ink);
+  border-width: 1px;
+  border-color: var(--ink-muted);
   border-radius: 999px;
   background: transparent;
   color: var(--ink);

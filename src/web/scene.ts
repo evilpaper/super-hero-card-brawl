@@ -42,6 +42,15 @@ export default class Scene {
     this.objects.push(object);
   }
 
+  /**
+   * Every object currently on the table, in the order they were added.
+   * The HUD walks this to find an unplayed Tile under the pointer or in
+   * the hand.
+   */
+  list(): readonly DisplayObject[] {
+    return this.objects;
+  }
+
   remove(object: DisplayObject): void {
     this.objects = this.objects.filter((other) => other !== object);
   }

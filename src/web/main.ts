@@ -11,6 +11,7 @@ import Title from "./title";
 import KnockedOut from "./knocked-out";
 import Victory, { reachedVictory } from "./victory";
 import SlipPast from "./slip-past";
+import selectedTile from "./selected-tile";
 
 /**
  * Faces the card renderer paints with. They are loaded before the first frame
@@ -224,7 +225,7 @@ slipPast.listen(() => {
 function update(dt: number) {
   script.update(dt);
   scene.update(dt);
-  hud.sync(game);
+  hud.sync(game, selectedTile(scene.list()));
   hud.update(dt);
   slipPast.sync(game.player.getCanSlipPast() && !input.isLocked());
   syncCover();

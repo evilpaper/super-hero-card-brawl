@@ -123,6 +123,22 @@ export default class Card implements DisplayObject {
     return this.card;
   }
 
+  /**
+   * Whether the pointer is resting on this card. A drag clears that, so a
+   * held card is not also under the pointer.
+   */
+  isPointerOver(): boolean {
+    return this.pointerX !== null;
+  }
+
+  /**
+   * Whether this card is in the hand. The HUD uses this to keep previewing
+   * a dragged Tile after the pointer has left it.
+   */
+  isGrabbed(): boolean {
+    return this.grabbed;
+  }
+
   getDepth(): number {
     const lifted = this.pointerX !== null || this.grabbed;
     return this.depth + (lifted ? HOVER_DEPTH : 0);
